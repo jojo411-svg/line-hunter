@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" id="meta-theme-color" content="#1F2329">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -83,7 +83,7 @@
     --line-input-placeholder: #75757A;
   }
 
-  html, body, div, span, header, footer, section, main, button, input, select, textarea, canvas, video, p, h1, h2, h3, label, svg {
+  html, body, div, span, header, footer, section, main, button, input, select, textarea, canvas, video, p, h1, h2, h3, label, svg, option {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
@@ -104,8 +104,8 @@
 
   #app-shell {
     position: relative;
-    width: 100vw;
-    height: 100dvh;
+    width: 100%;
+    height: 100%;
     margin: 0 auto;
     overflow: hidden;
     background: var(--line-call-bg);
@@ -120,7 +120,7 @@
     }
     #app-shell {
       width: 430px;
-      height: 100dvh;
+      height: 100%;
       max-height: 936px;
       box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
       border-left: 1px solid #22262E;
@@ -208,7 +208,7 @@
     align-items: center;
     gap: 10px;
     pointer-events: none;
-    z-index: 12;
+    z-index: 18;
   }
 
   .line-default-avatar {
@@ -233,6 +233,11 @@
     color: #FFFFFF;
     letter-spacing: 0.02em;
     margin-top: 2px;
+    padding: 4px 14px;
+    pointer-events: auto;
+    touch-action: none;
+    user-select: none;
+    cursor: pointer;
   }
 
   .call-timer-row {
@@ -285,7 +290,7 @@
     inset: 0;
     z-index: 4;
     background: #282D35;
-    display: none;
+    display: flex;
     align-items: center;
     justify-content: center;
   }
@@ -481,7 +486,9 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    padding: 6px 4px;
+    padding: 6px 8px;
+    touch-action: none;
+    user-select: none;
     cursor: pointer;
   }
 
@@ -493,6 +500,7 @@
 
   #talk-timeline {
     flex: 1;
+    min-height: 0;
     overflow-y: auto;
     overflow-x: hidden;
     padding: 6px 12px 14px;
@@ -701,22 +709,11 @@
   #gemini-return-catcher {
     position: fixed;
     inset: 0;
-    z-index: 9000;
-    background: rgba(0, 0, 0, 0.02);
+    z-index: 9800;
+    background: rgba(0, 0, 0, 0);
     display: none;
-    align-items: flex-end;
-    justify-content: center;
-    padding-bottom: calc(var(--line-safe-bottom) + 66px);
     cursor: pointer;
-  }
-  #catcher-pill-msg {
-    background: rgba(25, 28, 34, 0.90);
-    color: #FFFFFF;
-    font-size: 12.5px;
-    font-weight: 600;
-    padding: 9px 18px;
-    border-radius: 20px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    touch-action: manipulation;
   }
 
   #audio-unlock-modal {
@@ -769,6 +766,7 @@
     justify-content: space-between;
     padding: 12px 16px;
     border-bottom: 1px solid #262B34;
+    flex-shrink: 0;
   }
   .drawer-title {
     font-size: 15px;
@@ -788,6 +786,7 @@
     display: flex;
     background: #161A21;
     border-bottom: 1px solid #262B34;
+    flex-shrink: 0;
   }
   .drawer-tab {
     flex: 1;
@@ -807,9 +806,12 @@
 
   .drawer-body {
     flex: 1;
+    min-height: 0;
     overflow-y: auto;
+    overflow-x: hidden;
     padding: 14px 16px 32px;
     user-select: text;
+    -webkit-overflow-scrolling: touch;
   }
   .tab-panel {
     display: none;
@@ -891,6 +893,10 @@
     font-size: 13px;
     user-select: text;
   }
+  .field-select option {
+    background: #1A1E26;
+    color: #F1F3F5;
+  }
   .field-textarea {
     min-height: 86px;
     font-family: monospace;
@@ -951,7 +957,7 @@
       </div>
     </div>
 
-    <!-- 左上 3:4 比率 自分側ワイプ小窓（四隅ドラッグ対応・1タップ起動/休止） -->
+    <!-- 左上 3:4 比率 自分側ワイプ小窓（初期シルエットマスク有効・四隅ドラッグ＆1タップ起動/休止） -->
     <div id="call-pip-box">
       <video id="cam-video" playsinline muted></video>
       <canvas id="pip-freeze-canvas" width="102" height="136"></canvas>
@@ -986,7 +992,7 @@
         </svg>
       </button>
 
-      <button type="button" class="line-call-btn" id="btn-call-cam" aria-label="カメラ">
+      <button type="button" class="line-call-btn is-active-white" id="btn-call-cam" aria-label="カメラ">
         <svg viewBox="0 0 24 24">
           <rect x="2" y="6" width="14" height="12" rx="2"/>
           <polygon points="16 10 22 7 22 17 16 14"/>
@@ -1097,10 +1103,8 @@
     </footer>
   </section>
 
-  <!-- ==================== Gemini復帰後 1タップ透明キャッチャー ==================== -->
-  <div id="gemini-return-catcher">
-    <div id="catcher-pill-msg">新着メッセージを表示（画面をタップ）</div>
-  </div>
+  <!-- ==================== Gemini復帰後 完全無表示1タップ透明キャッチャー ==================== -->
+  <div id="gemini-return-catcher" aria-hidden="true"></div>
 
   <!-- ==================== 片耳イヤホン 2段階安全ロック解除モーダル ==================== -->
   <div id="audio-unlock-modal">
@@ -1137,7 +1141,7 @@
           <div class="card-label">カメラ実測ステータス＆撮影モード</div>
           <div class="card-sub" id="ops-cam-diag">ストリーム待機中</div>
           <select class="field-select" id="ops-mode-select">
-            <option value="quad">標準：3:4全幅→無傷4分割（1152x1536×4枚）</option>
+            <option value="quad">標準：3:4全幅→無傷4分割（最大1152x1536×4枚）</option>
             <option value="lr_split">狭通路：左右独立2分割（左L4枚＋右R4枚の計8枚）</option>
             <option value="stage4">第2段階：現物裏面・型番銘板・PSEクローズアップ連写</option>
           </select>
@@ -1150,7 +1154,7 @@
         </div>
 
         <div class="card-box">
-          <div class="card-label">棚番号・未送信キュー・直前バッチ再送</div>
+          <div class="card-label">棚番号・未送信キュー・棚単位バッチ共有</div>
           <div class="row-btns">
             <button type="button" class="act-btn" id="btn-prev-shelf">前の棚</button>
             <div style="font-size:16px;font-weight:700;padding:0 10px;" id="shelf-num-display">S01</div>
@@ -1205,7 +1209,7 @@
 
         <div class="card-box">
           <div class="card-label" id="cart-summary-bar">本日の仕入れカゴ（0点 / 税込計 ¥0）</div>
-          <div class="card-sub" id="cart-compliance-banner">2025年10月改正古物営業法（特定7品目・税抜1万円判定）準拠</div>
+          <div class="card-sub" id="cart-compliance-banner">古物営業法（特定7品目・1万円判定）準拠</div>
           <div id="cart-items-list" style="display:flex;flex-direction:column;gap:8px;"></div>
           <div class="row-btns">
             <button type="button" class="act-btn green" id="btn-export-tsv">古物台帳TSVコピー</button>
@@ -1219,12 +1223,16 @@
       <!-- タブ4: 環境設定 -->
       <div class="tab-panel" id="panel-settings">
         <div class="card-box">
-          <div class="card-label">LINE擬態テーマ・相手表示名</div>
+          <div class="card-label">LINE擬態テーマ・相手表示名・通知ステルス</div>
           <input type="text" class="field-input" id="peer-name-input" value="瞭" placeholder="通話・トーク相手の表示名">
           <select class="field-select" id="line-theme-select">
             <option value="light">ライトモード（標準ブルーグレー #8CABD9）</option>
             <option value="dark-os">ダークモード系統1（黒背景＋緑吹き出し）</option>
             <option value="dark-black">ダークモード系統2（ブラック着せかえ）</option>
+          </select>
+          <select class="field-select" id="media-key-mode-select">
+            <option value="stealth">イヤホン通知：完全非表示（ロック画面・時計へ出さない）</option>
+            <option value="mediakey">イヤホン曲送り操作：有効（OSメディア通知あり）</option>
           </select>
         </div>
 
@@ -1251,15 +1259,16 @@
         </div>
 
         <div class="card-box">
-          <div class="card-label">振動テスト・緊急保存・キャッシュ管理</div>
+          <div class="card-label">振動テスト・履歴管理・緊急保存</div>
           <div class="row-btns">
             <button type="button" class="act-btn" id="btn-vibrate-test">バイブ振動テスト</button>
             <button type="button" class="act-btn" id="btn-download-queued">未送信画像を端末保存</button>
           </div>
           <div class="row-btns">
+            <button type="button" class="act-btn" id="btn-clear-talk-history">トーク履歴のみ消去</button>
             <button type="button" class="act-btn" id="btn-unlock-all-shelves">保護棚ロック全解除</button>
-            <button type="button" class="act-btn danger" id="btn-wipe-db">全データ完全初期化</button>
           </div>
+          <button type="button" class="act-btn danger" id="btn-wipe-db">全データ完全初期化</button>
         </div>
       </div>
     </div>
@@ -1287,7 +1296,7 @@ const PREF_LIST = [
 ];
 
 const OPTICAL_PRESETS = [
-  { key: 'shelf',    label: '標準棚 60cm (1.5x)',   shortBadge: '1.5x', zoom: 1.5, ev: -0.5, manualFocus: null },
+  { key: 'shelf',    label: '標準棚 60cm (1.5x)',     shortBadge: '1.5x', zoom: 1.5, ev: -0.5, manualFocus: null },
   { key: 'bluebox',  label: '青箱・近接 40cm (1.0x)', shortBadge: '1.0x', zoom: 1.0, ev: -0.4, manualFocus: null },
   { key: 'high',     label: '高所・引き 85cm (2.0x)', shortBadge: '2.0x', zoom: 2.0, ev: -0.5, manualFocus: null },
   { key: 'showcase', label: '硝子手動ピント (1.5x)',  shortBadge: 'MF',   zoom: 1.5, ev: -0.7, manualFocus: 0.32 }
@@ -1346,7 +1355,7 @@ const PROMPT_STAGE_2 = `添付の現物クローズアップ写真（上端32px�
 前半で各商品の「判定結論（GO / CONDITIONAL / STOP）・特定型番・実売検索根拠・確定純利益・検品急所」を3行以内で簡潔に述べた後、回答の最末尾に必ず1つだけ言語指定 text 付きのコードブロックを出力せよ。
 ブロック内には「GOまたはCONDITIONALとなった仕入れ対象商品のみ」を以下の14項目パイプ区切り1行書式で記載せよ（全品STOPなら BUY::NONE の1行のみ。説明文内の改行は <br> に置換し1商品1行を厳守）。
 ※古物13区分：美術品類/衣類/時計・宝飾品類/自動車/自動二輪車及び原動機付自転車/自転車類/写真機類/事務機器類/機械工具類/道具類/皮革・ゴム製品類/書籍/金券類
-※特定7品目フラグ（2025年10月改正古物営業法施行規則第16条第2項）：書籍・ゲームソフト・CD/DVD/BD・自動二輪及び原付と同専用部品・エアコン室外機及びヒートポンプ・電線・金属製グレーチングに該当すれば 1、それ以外は 0。
+※特定7品目フラグ（古物営業法施行規則第16条第2項）：書籍・ゲームソフト・CD/DVD/BD・自動二輪及び原付と同専用部品・エアコン室外機及びヒートポンプ・電線・金属製グレーチングに該当すれば 1、それ以外は 0。
 ※状態コード：1=新品, 2=未使用に近い, 3=目立った傷や汚れなし, 4=やや傷や汚れあり, 5=傷や汚れあり, 6=全体的に状態が悪い。
 
 \`\`\`text
@@ -1400,7 +1409,6 @@ const Utils = {
     return `${m}月${d}日(${w})`;
   },
 
-  // 「1,500〜2,000円」などから先頭の1つの正整数のみを安全抽出（連結事故を完全防止）
   parsePositiveInt(input, fallback = 0) {
     const norm = String(input ?? '').normalize('NFKC').replace(/[,，\s]/g, '');
     const m = norm.match(/\d+/);
@@ -1409,7 +1417,6 @@ const Utils = {
     return Number.isSafeInteger(val) && val >= 0 ? val : fallback;
   },
 
-  // 見込利益などマイナス値を含み得る数値の先頭トークン抽出
   parseSignedInt(input, fallback = 0) {
     const norm = String(input ?? '').normalize('NFKC').replace(/[,，\s]/g, '');
     const m = norm.match(/-?\d+/);
@@ -1426,11 +1433,12 @@ const Utils = {
 };
 
 // ============================================================================
-// 3. IndexedDB 永続ストレージ（有望棚ロック付きLRU・未送信＆再送キュー・仕入カゴ）
+// 3. IndexedDB v2 永続ストレージ（有望棚ロックLRU・重複排除キュー・トーク履歴・カゴ）
 // ============================================================================
 const DB_NAME = 'LineHunterStealthV3';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const MAX_UNLOCKED_SHELVES = 25;
+const MAX_TALK_MESSAGES = 120;
 
 const TreasureVaultDB = {
   open() {
@@ -1450,6 +1458,10 @@ const TreasureVaultDB = {
           const qStore = db.createObjectStore('queue_items', { keyPath: 'queueId' });
           qStore.createIndex('by_bucket', 'bucket', { unique: false });
         }
+        if (!db.objectStoreNames.contains('talk_messages')) {
+          const msgStore = db.createObjectStore('talk_messages', { keyPath: 'msgId' });
+          msgStore.createIndex('by_order', 'order', { unique: false });
+        }
         if (!db.objectStoreNames.contains('cart')) {
           db.createObjectStore('cart', { keyPath: 'skuId' });
         }
@@ -1466,7 +1478,8 @@ const TreasureVaultDB = {
     });
   },
 
-  async saveShelfCapture(shelfId, cleanQuadrants) {
+  async saveShelfCapture(shelfId, cleanQuadrants, options = {}) {
+    const { resetUnlockedQuadrants = false } = options;
     const db = await this.open();
     const tx = db.transaction(['shelves', 'quadrant_blobs'], 'readwrite');
     const shelfStore = tx.objectStore('shelves');
@@ -1474,7 +1487,19 @@ const TreasureVaultDB = {
     const now = Date.now();
 
     const existing = await this._req(shelfStore.get(shelfId));
+    const isLocked = existing?.isLocked === 1 ? 1 : 0;
+    const newIdSet = new Set(cleanQuadrants.map(q => q.imageId));
     const mergedIds = new Set(existing?.quadrantIds || []);
+
+    // 未ロック棚を別モードで撮り直した場合は旧区画Blobを掃除して孤立データを防ぐ
+    if (resetUnlockedQuadrants && isLocked === 0 && existing?.quadrantIds) {
+      for (const oldId of existing.quadrantIds) {
+        if (!newIdSet.has(oldId)) {
+          blobStore.delete(oldId);
+          mergedIds.delete(oldId);
+        }
+      }
+    }
 
     for (const q of cleanQuadrants) {
       mergedIds.add(q.imageId);
@@ -1491,7 +1516,7 @@ const TreasureVaultDB = {
 
     shelfStore.put({
       shelfId,
-      isLocked: existing?.isLocked === 1 ? 1 : 0,
+      isLocked,
       lastAccessedAt: now,
       quadrantIds: Array.from(mergedIds),
       findings: existing?.findings || []
@@ -1536,30 +1561,29 @@ const TreasureVaultDB = {
     for (const [shelfId, list] of grouped.entries()) {
       const rec = await this._req(shelfStore.get(shelfId));
       if (rec) {
-        rec.isLocked = 1; // お宝候補が出た棚はLRU自動削除から永久保護
+        rec.isLocked = 1;
         rec.lastAccessedAt = now;
-        rec.findings = list;
+        rec.findings = [...(rec.findings || []), ...list];
         shelfStore.put(rec);
       }
     }
 
-    try {
-      const prev = JSON.parse(localStorage.getItem('LH_FINDINGS_BACKUP') || '[]');
-      localStorage.setItem('LH_FINDINGS_BACKUP', JSON.stringify([...prev, ...findings].slice(-150)));
-    } catch (_) {}
-
     return new Promise((res, rej) => {
       tx.oncomplete = () => { db.close(); res(); };
       tx.onerror = () => { db.close(); rej(tx.error); };
+      tx.onabort = () => { db.close(); rej(tx.error); };
     });
   },
 
   async getCleanQuadrant(imageId) {
     const db = await this.open();
-    const tx = db.transaction('quadrant_blobs', 'readonly');
-    const rec = await this._req(tx.objectStore('quadrant_blobs').get(imageId));
-    db.close();
-    return rec || null;
+    try {
+      const tx = db.transaction('quadrant_blobs', 'readonly');
+      const rec = await this._req(tx.objectStore('quadrant_blobs').get(imageId));
+      return rec || null;
+    } finally {
+      db.close();
+    }
   },
 
   async unlockAllShelves() {
@@ -1578,31 +1602,57 @@ const TreasureVaultDB = {
     return new Promise((res, rej) => {
       tx.oncomplete = () => { db.close(); res(); };
       tx.onerror = () => { db.close(); rej(tx.error); };
+      tx.onabort = () => { db.close(); rej(tx.error); };
     });
   },
 
-  // --- 未送信キューおよび直前送信バッチの永続化（Gemini遷移時のメモリキル対策） ---
-  async appendPendingQueueItems(items) {
+  // --- 撮り直し時の重複排除付き未送信キュー登録 ---
+  async replaceAndAppendPendingQueueItems(items, options = {}) {
+    const { replaceShelfId = null, replaceImageIds = [] } = options;
+    const imgIdSet = new Set(replaceImageIds);
+    const removedQueueIds = [];
+
     const db = await this.open();
     const tx = db.transaction('queue_items', 'readwrite');
     const store = tx.objectStore('queue_items');
+    const idx = store.index('by_bucket');
+
+    if (replaceShelfId || imgIdSet.size > 0) {
+      const existingPending = await this._req(idx.getAll(IDBKeyRange.only('pending')));
+      for (const rec of existingPending) {
+        if ((replaceShelfId && rec.shelfId === replaceShelfId) || imgIdSet.has(rec.imageId)) {
+          store.delete(rec.queueId);
+          removedQueueIds.push(rec.queueId);
+        }
+      }
+    }
+
     for (const it of items) {
       store.put({ ...it, bucket: 'pending' });
     }
+
     return new Promise((res, rej) => {
-      tx.oncomplete = () => { db.close(); res(); };
+      tx.oncomplete = () => { db.close(); res(removedQueueIds); };
       tx.onerror = () => { db.close(); rej(tx.error); };
+      tx.onabort = () => { db.close(); rej(tx.error); };
     });
+  },
+
+  async appendPendingQueueItems(items) {
+    return this.replaceAndAppendPendingQueueItems(items);
   },
 
   async getQueueByBucket(bucketName) {
     const db = await this.open();
-    const tx = db.transaction('queue_items', 'readonly');
-    const idx = tx.objectStore('queue_items').index('by_bucket');
-    const list = await this._req(idx.getAll(IDBKeyRange.only(bucketName)));
-    db.close();
-    list.sort((a, b) => a.order - b.order);
-    return list;
+    try {
+      const tx = db.transaction('queue_items', 'readonly');
+      const idx = tx.objectStore('queue_items').index('by_bucket');
+      const list = await this._req(idx.getAll(IDBKeyRange.only(bucketName)));
+      list.sort((a, b) => a.order - b.order);
+      return list;
+    } finally {
+      db.close();
+    }
   },
 
   async moveBatchToLastShared(queueIds) {
@@ -1611,7 +1661,6 @@ const TreasureVaultDB = {
     const store = tx.objectStore('queue_items');
     const idx = store.index('by_bucket');
 
-    // 古い last_shared を削除し、今回共有したバッチで置き換える
     const oldShared = await this._req(idx.getAllKeys(IDBKeyRange.only('last_shared')));
     for (const k of oldShared) store.delete(k);
 
@@ -1626,6 +1675,7 @@ const TreasureVaultDB = {
     return new Promise((res, rej) => {
       tx.oncomplete = () => { db.close(); res(); };
       tx.onerror = () => { db.close(); rej(tx.error); };
+      tx.onabort = () => { db.close(); rej(tx.error); };
     });
   },
 
@@ -1637,6 +1687,7 @@ const TreasureVaultDB = {
     return new Promise((res, rej) => {
       tx.oncomplete = () => { db.close(); res(); };
       tx.onerror = () => { db.close(); rej(tx.error); };
+      tx.onabort = () => { db.close(); rej(tx.error); };
     });
   },
 
@@ -1649,7 +1700,44 @@ const TreasureVaultDB = {
     return new Promise((res, rej) => {
       tx.oncomplete = () => { db.close(); res(); };
       tx.onerror = () => { db.close(); rej(tx.error); };
+      tx.onabort = () => { db.close(); rej(tx.error); };
     });
+  },
+
+  // --- トークルーム履歴（テキスト＆赤丸お宝カード）永続化 ---
+  async saveTalkMessage(msg) {
+    const db = await this.open();
+    const tx = db.transaction('talk_messages', 'readwrite');
+    const store = tx.objectStore('talk_messages');
+    store.put(msg);
+
+    const orderedKeys = await this._req(store.index('by_order').getAllKeys());
+    const excess = orderedKeys.length - MAX_TALK_MESSAGES;
+    for (let i = 0; i < excess; i++) {
+      store.delete(orderedKeys[i]);
+    }
+
+    return new Promise((res, rej) => {
+      tx.oncomplete = () => { db.close(); res(); };
+      tx.onerror = () => { db.close(); rej(tx.error); };
+      tx.onabort = () => { db.close(); rej(tx.error); };
+    });
+  },
+
+  async getAllTalkMessages() {
+    const db = await this.open();
+    try {
+      const tx = db.transaction('talk_messages', 'readonly');
+      const list = await this._req(tx.objectStore('talk_messages').getAll());
+      list.sort((a, b) => a.order - b.order);
+      return list;
+    } finally {
+      db.close();
+    }
+  },
+
+  async clearTalkMessages() {
+    return this.clearStore('talk_messages');
   },
 
   // --- 仕入れカゴ（BUY::）CRUD ---
@@ -1660,6 +1748,7 @@ const TreasureVaultDB = {
     return new Promise((res, rej) => {
       tx.oncomplete = () => { db.close(); res(); };
       tx.onerror = () => { db.close(); rej(tx.error); };
+      tx.onabort = () => { db.close(); rej(tx.error); };
     });
   },
 
@@ -1670,16 +1759,20 @@ const TreasureVaultDB = {
     return new Promise((res, rej) => {
       tx.oncomplete = () => { db.close(); res(); };
       tx.onerror = () => { db.close(); rej(tx.error); };
+      tx.onabort = () => { db.close(); rej(tx.error); };
     });
   },
 
   async getAllCartItems() {
     const db = await this.open();
-    const tx = db.transaction('cart', 'readonly');
-    const items = await this._req(tx.objectStore('cart').getAll());
-    db.close();
-    items.sort((a, b) => a.skuId.localeCompare(b.skuId));
-    return items;
+    try {
+      const tx = db.transaction('cart', 'readonly');
+      const items = await this._req(tx.objectStore('cart').getAll());
+      items.sort((a, b) => a.skuId.localeCompare(b.skuId));
+      return items;
+    } finally {
+      db.close();
+    }
   },
 
   async clearStore(storeName) {
@@ -1689,17 +1782,19 @@ const TreasureVaultDB = {
     return new Promise((res, rej) => {
       tx.oncomplete = () => { db.close(); res(); };
       tx.onerror = () => { db.close(); rej(tx.error); };
+      tx.onabort = () => { db.close(); rej(tx.error); };
     });
   },
 
   async wipeAllStores() {
     const db = await this.open();
-    const names = ['shelves', 'quadrant_blobs', 'queue_items', 'cart'];
+    const names = ['shelves', 'quadrant_blobs', 'queue_items', 'talk_messages', 'cart'];
     const tx = db.transaction(names, 'readwrite');
     for (const n of names) tx.objectStore(n).clear();
     return new Promise((res, rej) => {
       tx.oncomplete = () => { db.close(); res(); };
       tx.onerror = () => { db.close(); rej(tx.error); };
+      tx.onabort = () => { db.close(); rej(tx.error); };
     });
   }
 };
@@ -1760,7 +1855,7 @@ class CommercialBarcodeScanner {
     if (!/^\d+$/.test(raw)) return null;
 
     let code = raw;
-    if ((format === 'upc_e' || raw.length === 8) && /^[01]\d{7}$/.test(raw) && format === 'upc_e') {
+    if (format === 'upc_e' && /^[01]\d{7}$/.test(raw)) {
       const expanded = this.expandUpcEToUpcA(raw);
       if (!expanded) return null;
       code = expanded;
@@ -1770,29 +1865,26 @@ class CommercialBarcodeScanner {
     if (!this.isValidMod10(code)) return null;
 
     if (code.length === 8) {
-      // 短縮EAN-8の制限流通・店内独自コード（00-09, 20-29）を除外
       if (/^[02]/.test(code)) return null;
       return code;
     }
 
-    // 12桁UPC-Aは先頭0付与で13桁GTIN-13空間へ正規化して非流通プレフィックスを除外
     const gtin13 = code.length === 12 ? '0' + code : code;
     const p3 = Number(gtin13.slice(0, 3));
 
     if (
-      (p3 >= 20 && p3 <= 29) ||   // 020-029 制限流通・店内計量
-      (p3 >= 40 && p3 <= 49) ||   // 040-049 小売店独自制限流通(UPC-A 4始まり)
-      (p3 >= 50 && p3 <= 59) ||   // 050-059 クーポン領域
-      p3 === 191 || p3 === 192 || // 日本図書コード2段目（Cコード分類＋定価）
-      (p3 >= 200 && p3 <= 299) || // 200-299 各社インストアJAN（ハードオフ・ブックオフ・セカスト等）
-      (p3 >= 980 && p3 <= 999)    // 980-999 返金レシート・クーポン
+      (p3 >= 20 && p3 <= 29) ||
+      (p3 >= 40 && p3 <= 49) ||
+      (p3 >= 50 && p3 <= 59) ||
+      p3 === 191 || p3 === 192 ||
+      (p3 >= 200 && p3 <= 299) ||
+      (p3 >= 980 && p3 <= 999)
     ) {
       return null;
     }
     return code;
   }
 
-  // ML Kit最適サイズ（約1.73MP）の区画Canvasごとに個別検出し、他区画へのコード混入をゼロにする
   async detectOnTileCanvas(tileCanvas) {
     await this.init();
     if (!this.detector || !tileCanvas || tileCanvas.width === 0) return [];
@@ -1811,7 +1903,7 @@ class CommercialBarcodeScanner {
 }
 
 // ============================================================================
-// 5. Pixel 7 Pro ネイティブ3:4カメラ制御 ＆ GPU/CPU分離ピンボケ・静止ゲート
+// 5. 単一排他ロック＆連続稼働カメラ制御（縦横両対応高解像度・GPU/CPU分離ブレ判定）
 // ============================================================================
 class PixelStealthCamera {
   constructor(videoEl, freezeCanvas, onAutoHibernate) {
@@ -1822,17 +1914,18 @@ class PixelStealthCamera {
     this.track = null;
     this.idleTimer = null;
 
-    this.presetIndex = 0; // デフォルト: 標準棚 1.5x
+    this.startPromise = null;
+    this.streamEpoch = 0;
+
+    this.presetIndex = 0;
     this.manualFocusMeters = 0.32;
 
-    // CPU読取専用：3:4比率(270x360)の高速ブレ・静止度評価Canvas
     this.evalCanvas = document.createElement('canvas');
     this.evalCanvas.width = 270;
     this.evalCanvas.height = 360;
     this.evalCtx = this.evalCanvas.getContext('2d', { willReadFrequently: true, alpha: false });
     this.prevLuma = null;
 
-    // GPU維持専用：4K/12.5MPネイティブ3:4切り出しCanvas（willReadFrequentlyは絶対にfalse）
     this.captureCanvas = document.createElement('canvas');
     this.captureCtx = this.captureCanvas.getContext('2d', { willReadFrequently: false, alpha: false });
   }
@@ -1845,6 +1938,10 @@ class PixelStealthCamera {
     return Boolean(this.stream && this.track && this.track.readyState === 'live');
   }
 
+  isStarting() {
+    return Boolean(this.startPromise);
+  }
+
   clampStep(val, min, max, step = 0) {
     let v = Math.min(Math.max(val, min), max);
     if (step > 0) {
@@ -1853,21 +1950,33 @@ class PixelStealthCamera {
     return Number(v.toFixed(4));
   }
 
+  // 単一フライト排他制御（連打による二重getUserMedia/play中断エラーを完全防止）
   async startStream() {
     if (this.isStreaming()) {
       this.resetIdleTimer();
       return true;
     }
-    this.stopStream(true);
+    if (this.startPromise) {
+      return this.startPromise;
+    }
+    this.startPromise = this._startStreamInternal().finally(() => {
+      this.startPromise = null;
+    });
+    return this.startPromise;
+  }
 
-    // Pixel 7 ProのISOCELL GN1 4-in-1ビニング(4080x3072 = 4:3)を最優先で要求
+  async _startStreamInternal() {
+    const myEpoch = ++this.streamEpoch;
+    this._cleanupActiveTracksOnly();
+
+    // 縦持ち(1440x1920 / 3072x4080)・横持ち(1920x1440 / 4080x3072)双方で弾かれない段階制約
     const attempts = [
       {
         audio: false,
         video: {
           facingMode: { ideal: 'environment' },
-          width: { ideal: 4080, min: 1920 },
-          height: { ideal: 3072, min: 1440 },
+          width: { ideal: 4080, min: 1200 },
+          height: { ideal: 3072, min: 1200 },
           frameRate: { ideal: 30, max: 30 }
         }
       },
@@ -1875,8 +1984,16 @@ class PixelStealthCamera {
         audio: false,
         video: {
           facingMode: { ideal: 'environment' },
-          width: { ideal: 2560 },
-          height: { ideal: 1920 }
+          width: { ideal: 2560, min: 960 },
+          height: { ideal: 1920, min: 960 }
+        }
+      },
+      {
+        audio: false,
+        video: {
+          facingMode: { ideal: 'environment' },
+          width: { ideal: 1920 },
+          height: { ideal: 1440 }
         }
       },
       {
@@ -1885,27 +2002,75 @@ class PixelStealthCamera {
       }
     ];
 
+    let acquired = null;
     let lastErr = null;
     for (const c of attempts) {
       try {
-        this.stream = await navigator.mediaDevices.getUserMedia(c);
+        acquired = await navigator.mediaDevices.getUserMedia(c);
         break;
       } catch (err) {
         lastErr = err;
       }
     }
-    if (!this.stream) throw (lastErr || new Error('CameraUnavailable'));
+    if (!acquired) throw (lastErr || new Error('CameraUnavailable'));
 
-    this.video.srcObject = this.stream;
+    // 起動待機中に画面移動・共有・バックグラウンド化が起きていた場合は即座に破棄
+    if (myEpoch !== this.streamEpoch || document.visibilityState === 'hidden') {
+      acquired.getTracks().forEach(t => t.stop());
+      return false;
+    }
+
+    this.stream = acquired;
+    this.video.srcObject = acquired;
+
+    if (this.video.readyState < 1) {
+      await new Promise((resolve) => {
+        const onMeta = () => {
+          this.video.removeEventListener('loadedmetadata', onMeta);
+          resolve();
+        };
+        this.video.addEventListener('loadedmetadata', onMeta);
+        setTimeout(onMeta, 500);
+      });
+    }
+
+    try {
+      await this.video.play();
+    } catch (playErr) {
+      if (myEpoch !== this.streamEpoch) {
+        acquired.getTracks().forEach(t => t.stop());
+        return false;
+      }
+      throw playErr;
+    }
+
+    if (myEpoch !== this.streamEpoch || document.visibilityState === 'hidden') {
+      this._cleanupActiveTracksOnly();
+      return false;
+    }
+
     this.video.style.opacity = '1';
-    this.freezeCanvas.style.display = 'none';
-    await this.video.play();
-    this.track = this.stream.getVideoTracks()[0];
+    if (this.freezeCanvas) this.freezeCanvas.style.display = 'none';
+    this.track = acquired.getVideoTracks()[0];
     this.prevLuma = null;
 
     await this.applyCurrentOpticalPreset();
     this.resetIdleTimer();
     return true;
+  }
+
+  _cleanupActiveTracksOnly() {
+    clearTimeout(this.idleTimer);
+    if (this.stream) {
+      this.stream.getTracks().forEach(t => t.stop());
+      this.stream = null;
+      this.track = null;
+    }
+    this.video.srcObject = null;
+    this.video.style.opacity = '0.001';
+    if (this.freezeCanvas) {
+      this.freezeCanvas.style.display = 'block';
+    }
   }
 
   async cyclePreset() {
@@ -1925,7 +2090,6 @@ class PixelStealthCamera {
     }
   }
 
-  // Chromiumのadvanced[0]制限を回避するため、事前検証済み単一オブジェクトで一括適用
   async applyCurrentOpticalPreset() {
     if (!this.track || typeof this.track.getCapabilities !== 'function') return;
     const caps = this.track.getCapabilities();
@@ -1971,14 +2135,12 @@ class PixelStealthCamera {
     try {
       await this.track.applyConstraints({ advanced: [adv] });
     } catch (_) {
-      // 万が一manualFocus同時指定を拒否するHALだった場合はフォーカス指定を除いて再適用
       delete adv.focusMode;
       delete adv.focusDistance;
       try { await this.track.applyConstraints({ advanced: [adv] }); } catch (_e) {}
     }
   }
 
-  // 左上ワイプ小窓(102x136 = 3:4)と1pxの誤差も出ないネイティブ3:4切り出し矩形を算出
   getNative3x4CropRect() {
     const vw = this.video.videoWidth || 1152;
     const vh = this.video.videoHeight || 1536;
@@ -2015,21 +2177,12 @@ class PixelStealthCamera {
         this.snapshotToPipFreeze();
         this.stopStream(false);
       }
-    }, 12000);
+    }, 15000);
   }
 
   stopStream(silentInternal = false) {
-    clearTimeout(this.idleTimer);
-    if (this.stream) {
-      this.stream.getTracks().forEach(t => t.stop());
-      this.stream = null;
-      this.track = null;
-    }
-    this.video.srcObject = null;
-    this.video.style.opacity = '0.001';
-    if (this.freezeCanvas) {
-      this.freezeCanvas.style.display = 'block';
-    }
+    this.streamEpoch++;
+    this._cleanupActiveTracksOnly();
     if (!silentInternal && typeof this.onAutoHibernate === 'function') {
       this.onAutoHibernate();
     }
@@ -2046,13 +2199,30 @@ class PixelStealthCamera {
     }
     const vw = this.video.videoWidth;
     const vh = this.video.videoHeight;
+    const crop = this.getNative3x4CropRect();
     const caps = typeof this.track.getCapabilities === 'function' ? this.track.getCapabilities() : {};
     const fMin = caps.focusDistance ? `${caps.focusDistance.min?.toFixed(2)}m` : '非公開';
     const zMax = caps.zoom ? `${caps.zoom.max?.toFixed(1)}x` : '1.0x';
-    return `稼働中 ${vw}x${vh} | ${this.currentPreset.label} | 最短AF:${fMin} 最大Z:${zMax}`;
+    return `稼働中 ${vw}x${vh} (3:4有効 ${crop.sw}x${crop.sh}) | ${this.currentPreset.label} | 最短AF:${fMin} 最大Z:${zMax}`;
   }
 
-  // 上位12%の強エッジ平均ラプラシアン＋フレーム間SAD静止度を270x360(3:4維持)で高速算出
+  primeMotionBaseline() {
+    if (!this.video.videoWidth) {
+      this.prevLuma = null;
+      return;
+    }
+    const W = 270, H = 360;
+    const { sx, sy, sw, sh } = this.getNative3x4CropRect();
+    this.evalCtx.drawImage(this.video, sx, sy, sw, sh, 0, 0, W, H);
+    const data = this.evalCtx.getImageData(0, 0, W, H).data;
+    const luma = new Uint8Array(W * H);
+    for (let idx = 0, total = W * H; idx < total; idx++) {
+      const p = idx << 2;
+      luma[idx] = (data[p] * 77 + data[p + 1] * 150 + data[p + 2] * 29) >> 8;
+    }
+    this.prevLuma = luma;
+  }
+
   evaluateCurrentFrame() {
     const W = 270, H = 360;
     const { sx, sy, sw, sh } = this.getNative3x4CropRect();
@@ -2113,22 +2283,27 @@ class PixelStealthCamera {
     };
   }
 
-  // 単一ベストフレーム選抜キャプチャ（暗所二重ブレを起こす2フレーム平均合成は一切行わない）
-  async captureSharpNativeFrame(sensitivity = 'std') {
+  // 連続撮影時はストリームを切断せず即次棚へ備える（keepAlive = true デフォルト）
+  async captureSharpNativeFrame(sensitivity = 'std', options = {}) {
+    const { keepAlive = true } = options;
     if (!this.isStreaming()) {
-      await this.startStream();
-      await new Promise(r => setTimeout(r, 260));
+      const ok = await this.startStream();
+      if (!ok) throw new Error('StreamAborted');
+      await new Promise(r => setTimeout(r, 220));
     }
     clearTimeout(this.idleTimer);
 
     const cfg = sensitivity === 'off'
       ? { settleMs: 0, burst: 1, minSharp: 0, maxMotion: 999 }
       : sensitivity === 'loose'
-        ? { settleMs: 45, burst: 3, minSharp: 17.5, maxMotion: 7.5 }
-        : { settleMs: 75, burst: 4, minSharp: 23.0, maxMotion: 5.0 };
+        ? { settleMs: 35, burst: 3, minSharp: 17.5, maxMotion: 7.5 }
+        : { settleMs: 55, burst: 4, minSharp: 23.0, maxMotion: 5.0 };
 
+    this.prevLuma = null;
     if (cfg.settleMs > 0) {
       await new Promise(r => setTimeout(r, cfg.settleMs));
+      if (!this.isStreaming()) throw new Error('StreamInterrupted');
+      this.primeMotionBaseline();
     }
 
     const { sx, sy, sw, sh } = this.getNative3x4CropRect();
@@ -2143,11 +2318,14 @@ class PixelStealthCamera {
       let lastPresented = -1;
 
       const onFrame = (now, meta) => {
+        if (!this.isStreaming()) {
+          resolve();
+          return;
+        }
         const frameId = meta && typeof meta.presentedFrames === 'number' ? meta.presentedFrames : taken;
         if (frameId !== lastPresented || taken === 0) {
           lastPresented = frameId;
           const m = this.evaluateCurrentFrame();
-          // 静止しているフレームを優先しつつ最高シャープネスの1枚をGPU Canvasへ転写
           const composite = m.sharpness - (m.motion > cfg.maxMotion ? m.motion * 1.4 : 0);
           if (composite > bestScore) {
             bestScore = composite;
@@ -2173,13 +2351,17 @@ class PixelStealthCamera {
       }
     });
 
-    // ワイプ静止画を更新してからカメラを即時切断（緑ドット消灯・発熱ゼロ）
-    if (this.freezeCanvas) {
+    if (this.freezeCanvas && this.captureCanvas.width > 0) {
       this.freezeCanvas.width = 204;
       this.freezeCanvas.height = 272;
       this.freezeCanvas.getContext('2d').drawImage(this.captureCanvas, 0, 0, sw, sh, 0, 0, 204, 272);
     }
-    this.stopStream(true);
+
+    if (keepAlive && this.isStreaming()) {
+      this.resetIdleTimer();
+    } else {
+      this.stopStream(true);
+    }
 
     return {
       canvas: this.captureCanvas,
@@ -2194,7 +2376,7 @@ class PixelStealthCamera {
   // === [PART 3/4 ここから：PART 2/4 のすぐ下に続けて貼り付けてください] ===
 
 // ============================================================================
-// 6. 無傷4分割・32px黒帯オンデマンド合成・LINE手書き風赤丸描画エンジン
+// 6. 拡大劣化防止4分割・32px黒帯オンデマンド合成・LINE手書き風赤丸描画エンジン
 // ============================================================================
 const StealthVisualComposer = {
   getFormatSpec(formatKey) {
@@ -2204,7 +2386,6 @@ const StealthVisualComposer = {
     return { mime: 'image/webp', ext: 'webp', quality: 0.86 };
   },
 
-  // Safari/iPad等でWebP非対応時に巨大PNGへ化ける現象を検知し自動でJPEGへ切り替える安全弁
   canvasToBlobSafe(canvas, formatKey) {
     const spec = this.getFormatSpec(formatKey);
     return new Promise((resolve) => {
@@ -2225,25 +2406,31 @@ const StealthVisualComposer = {
   },
 
   drawTopIdBanner(ctx, width, text) {
+    const fontPx = Math.max(13, Math.min(18, Math.round(width * 0.017)));
     ctx.fillStyle = '#000000';
     ctx.fillRect(0, 0, width, TOP_ID_BAR_HEIGHT);
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 18px monospace';
+    ctx.font = `bold ${fontPx}px monospace`;
     ctx.textBaseline = 'middle';
-    ctx.fillText(text, 10, TOP_ID_BAR_HEIGHT / 2 + 1, width - 20);
+    ctx.fillText(text, 10, TOP_ID_BAR_HEIGHT / 2 + 1, Math.max(40, width - 20));
   },
 
-  // 3:4フレームから中央のりしろ付きで無傷4区画(1152x1504)と共有用黒帯付(1152x1536)を生成
+  // 無理な拡大(アップスケール)を一切行わず、実解像度に応じて最大1152x1504以下で等比4分割
   async sliceCleanQuadrants(srcCanvas, { shelfId, sideSuffix = '', barcodeScanner, formatKey = 'webp' }) {
     const W = srcCanvas.width;
     const H = srcCanvas.height;
     const isPortrait = H >= W;
-    const tileW = isPortrait ? CLEAN_TILE_W : 1536;
-    const tileH = isPortrait ? CLEAN_TILE_H : 1120;
+    const maxTileW = isPortrait ? CLEAN_TILE_W : 1536;
+    const maxTileH = isPortrait ? CLEAN_TILE_H : 1120;
     const unitPrefix = sideSuffix ? `${shelfId}-${sideSuffix}` : shelfId;
 
-    // 境界線上の値札分断を防ぐ8%オーバーラップ定義
     const span = 0.54;
+    const rawTileW = Math.max(64, Math.round(W * span));
+    const rawTileH = Math.max(64, Math.round(H * span));
+    const downScale = Math.min(1.0, maxTileW / rawTileW, maxTileH / rawTileH);
+    const tileW = Math.max(64, Math.round(rawTileW * downScale));
+    const tileH = Math.max(64, Math.round(rawTileH * downScale));
+
     const defs = [
       { sec: 'A1', x0: 0.00,     y0: 0.00,     x1: span, y1: span },
       { sec: 'A2', x0: 1 - span, y0: 0.00,     x1: 1.00, y1: span },
@@ -2255,6 +2442,8 @@ const StealthVisualComposer = {
     cleanCanvas.width = tileW;
     cleanCanvas.height = tileH;
     const cleanCtx = cleanCanvas.getContext('2d', { willReadFrequently: false, alpha: false });
+    cleanCtx.imageSmoothingEnabled = true;
+    cleanCtx.imageSmoothingQuality = 'high';
 
     const shareCanvas = document.createElement('canvas');
     shareCanvas.width = tileW;
@@ -2270,8 +2459,8 @@ const StealthVisualComposer = {
       const imageId = `${unitPrefix}-${d.sec}`;
       const sx = Math.round(d.x0 * W);
       const sy = Math.round(d.y0 * H);
-      const sw = Math.round((d.x1 - d.x0) * W);
-      const sh = Math.round((d.y1 - d.y0) * H);
+      const sw = Math.min(W - sx, Math.round((d.x1 - d.x0) * W));
+      const sh = Math.min(H - sy, Math.round((d.y1 - d.y0) * H));
 
       cleanCtx.drawImage(srcCanvas, sx, sy, sw, sh, 0, 0, tileW, tileH);
 
@@ -2297,6 +2486,7 @@ const StealthVisualComposer = {
         order: baseOrder + i,
         imageId,
         shelfId,
+        unitGroup: unitPrefix,
         fileName: `${imageId}.${shareEncoded.ext}`,
         mimeType: shareEncoded.mime,
         shareBlob: shareEncoded.blob
@@ -2309,18 +2499,20 @@ const StealthVisualComposer = {
     return { cleanQuadrants, queueEntries };
   },
 
-  // 第2段階：現物裏面・銘板・PSEクローズアップ撮影用ファイル生成
   async buildStage4ShareItem(srcCanvas, { itemCode, shotNum, barcodeScanner, refHint = '', formatKey = 'webp' }) {
     const W = srcCanvas.width;
     const H = srcCanvas.height;
-    const scale = Math.min(1.0, CLEAN_TILE_H / Math.max(W, H));
+    const scale = Math.min(1.0, CLEAN_TILE_H / Math.max(1, Math.max(W, H)));
     const dw = Math.max(64, Math.round(W * scale));
     const dh = Math.max(64, Math.round(H * scale));
 
     const tempClean = document.createElement('canvas');
     tempClean.width = dw;
     tempClean.height = dh;
-    tempClean.getContext('2d', { willReadFrequently: false, alpha: false }).drawImage(srcCanvas, 0, 0, W, H, 0, 0, dw, dh);
+    const tCtx = tempClean.getContext('2d', { willReadFrequently: false, alpha: false });
+    tCtx.imageSmoothingEnabled = true;
+    tCtx.imageSmoothingQuality = 'high';
+    tCtx.drawImage(srcCanvas, 0, 0, W, H, 0, 0, dw, dh);
 
     const jans = barcodeScanner ? await barcodeScanner.detectOnTileCanvas(tempClean) : [];
 
@@ -2345,6 +2537,7 @@ const StealthVisualComposer = {
         order: Date.now() * 10,
         imageId,
         shelfId: itemCode,
+        unitGroup: imageId,
         fileName: `${imageId}.${encoded.ext}`,
         mimeType: encoded.mime,
         shareBlob: encoded.blob
@@ -2353,7 +2546,6 @@ const StealthVisualComposer = {
     };
   },
 
-  // 狭通路の左右2分割撮影時、ワイプ小窓の左端に左半分の右端18%を薄く表示して繋ぎ目を補助
   renderLeftOverlapGhost(srcCanvas, ghostCanvas) {
     if (!ghostCanvas || !srcCanvas.width) return;
     const cw = 102, ch = 136;
@@ -2378,7 +2570,6 @@ const StealthVisualComposer = {
     ghostCanvas.style.display = 'block';
   },
 
-  // LINEお絵かき赤ペンで人間が指描きした一筆軌跡（Catmull-Rom→3次ベジェ＋入り抜きテーパー）
   drawLineHandDrawnRedCircle(ctx, bboxNorm, options = {}) {
     const {
       seedKey = 'S01-A1-0',
@@ -2393,7 +2584,6 @@ const StealthVisualComposer = {
     const ch = ctx.canvas.height;
     const [ymin, xmin, ymax, xmax] = bboxNorm;
 
-    // Gemini入力総高さ(写真高+32px)から黒帯32pxを減算し、無傷写真上の正規化比率(0〜1)へ逆変換
     const totalInputH = sourcePhotoHeight + topIdBarHeight;
     const rx0 = xmin / 1000;
     const rx1 = xmax / 1000;
@@ -2530,7 +2720,6 @@ const StealthVisualComposer = {
     });
   },
 
-  // トーク画面の写真カード描画（タップで「無傷区画全体＋赤丸」と「2.3倍ズーム＋赤丸」を切替）
   async renderTalkPhotoCanvas(canvasEl, cleanBlob, bboxNorm, seedKey, isZoomed = false) {
     const ctx = canvasEl.getContext('2d');
     if (!cleanBlob) {
@@ -2582,23 +2771,29 @@ const StealthVisualComposer = {
 };
 
 // ============================================================================
-// 7. Bluetooth片耳イヤホン音漏れ完全防止ガード（2段階確認＋6秒ディザWAV＋即時遮断）
+// 7. Bluetooth片耳イヤホン音漏れ防止ガード（通知非表示2.5秒ディザ＋切断時ミリ秒遮断）
 // ============================================================================
 class ZeroLeakSpeechGuard {
-  constructor({ onLockChange, onEarbudNext }) {
+  constructor({ onLockChange, onEarbudNext, mediaKeyMode = 'stealth' }) {
     this.armed = false;
     this.ttsRate = 1.30;
+    this.mediaKeyMode = mediaKeyMode === 'mediakey' ? 'mediakey' : 'stealth';
     this.onLockChange = onLockChange || (() => {});
     this.onEarbudNext = onEarbudNext || (() => {});
     this.audioCtx = null;
     this.jaVoice = null;
     this.intentionalPause = false;
 
-    this.sentinelAudio = new Audio(this._buildSubAudibleDitherWavUrl(6, 8000));
+    // 5秒未満(2.5秒)のWAVはChromiumのOSメディア通知閾値を下回るためロック画面や時計に出ない
+    this.stealthWavUrl = this._buildSubAudibleDitherWavUrl(2.5, 8000);
+    this.mediakeyWavUrl = this._buildSubAudibleDitherWavUrl(6.0, 8000);
+
+    this.sentinelAudio = new Audio(
+      this.mediaKeyMode === 'mediakey' ? this.mediakeyWavUrl : this.stealthWavUrl
+    );
     this.sentinelAudio.loop = true;
     this.sentinelAudio.volume = 1.0;
 
-    // イヤホンをケースに戻した瞬間のOS自動pause(ACTION_AUDIO_BECOMING_NOISY)でミリ秒遮断
     this.sentinelAudio.addEventListener('pause', () => {
       if (!this.intentionalPause && this.armed) {
         this.emergencyStop('イヤホン切断を検知したため音声を自動ロックしました');
@@ -2627,8 +2822,8 @@ class ZeroLeakSpeechGuard {
     }
   }
 
-  _buildSubAudibleDitherWavUrl(seconds = 6, sampleRate = 8000) {
-    const numSamples = seconds * sampleRate;
+  _buildSubAudibleDitherWavUrl(seconds = 2.5, sampleRate = 8000) {
+    const numSamples = Math.max(800, Math.floor(seconds * sampleRate));
     const buf = new ArrayBuffer(44 + numSamples * 2);
     const dv = new DataView(buf);
     const putStr = (off, s) => {
@@ -2647,11 +2842,65 @@ class ZeroLeakSpeechGuard {
     putStr(36, 'data');
     dv.setUint32(40, numSamples * 2, true);
 
-    // 完全ゼロによるA2DPスリープを防ぐ±1 LSB(-90.3dBFS)の不可聴ディザ信号
     for (let i = 0; i < numSamples; i++) {
       dv.setInt16(44 + i * 2, (i & 1) === 0 ? 1 : -1, true);
     }
     return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+  }
+
+  _clearMediaSessionHandlers() {
+    if (!('mediaSession' in navigator)) return;
+    try {
+      navigator.mediaSession.metadata = null;
+      navigator.mediaSession.setActionHandler('pause', null);
+      navigator.mediaSession.setActionHandler('stop', null);
+      navigator.mediaSession.setActionHandler('nexttrack', null);
+    } catch (_) {}
+  }
+
+  _syncMediaSessionHandlers() {
+    if (!('mediaSession' in navigator)) return;
+    if (this.mediaKeyMode !== 'mediakey' || !this.armed) {
+      this._clearMediaSessionHandlers();
+      return;
+    }
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: '通話中', artist: '' });
+      navigator.mediaSession.setActionHandler('pause', () => this.emergencyStop('イヤホン一時停止で音声をロックしました'));
+      navigator.mediaSession.setActionHandler('stop', () => this.emergencyStop('イヤホン停止で音声をロックしました'));
+      navigator.mediaSession.setActionHandler('nexttrack', () => {
+        if (this.armed) this.onEarbudNext();
+      });
+    } catch (_) {}
+  }
+
+  async setMediaKeyMode(mode) {
+    const nextMode = mode === 'mediakey' ? 'mediakey' : 'stealth';
+    if (this.mediaKeyMode === nextMode) return;
+    this.mediaKeyMode = nextMode;
+
+    const targetUrl = nextMode === 'mediakey' ? this.mediakeyWavUrl : this.stealthWavUrl;
+    const wasArmed = this.armed;
+    this.intentionalPause = true;
+
+    try {
+      if (!this.sentinelAudio.paused) this.sentinelAudio.pause();
+      this.sentinelAudio.src = targetUrl;
+      if (wasArmed) {
+        await this.sentinelAudio.play();
+        this._syncMediaSessionHandlers();
+      } else {
+        this._clearMediaSessionHandlers();
+      }
+    } catch (_) {
+      if (wasArmed) {
+        this.emergencyStop('音声モード変更に伴いロックしました（再確認してください）');
+      }
+    } finally {
+      if (this.armed) {
+        this.intentionalPause = false;
+      }
+    }
   }
 
   async playTestPulse() {
@@ -2659,6 +2908,11 @@ class ZeroLeakSpeechGuard {
     if (!this.audioCtx) this.audioCtx = new AC();
     if (this.audioCtx.state === 'suspended') await this.audioCtx.resume();
 
+    this.intentionalPause = true;
+    const expectedUrl = this.mediaKeyMode === 'mediakey' ? this.mediakeyWavUrl : this.stealthWavUrl;
+    if (this.sentinelAudio.src !== expectedUrl) {
+      this.sentinelAudio.src = expectedUrl;
+    }
     this.intentionalPause = false;
     await this.sentinelAudio.play();
 
@@ -2685,14 +2939,8 @@ class ZeroLeakSpeechGuard {
   confirmArm() {
     if (this.sentinelAudio.paused) return false;
     this.armed = true;
-    if ('mediaSession' in navigator) {
-      navigator.mediaSession.metadata = new MediaMetadata({ title: 'LINE 通話中', artist: 'LINE' });
-      navigator.mediaSession.setActionHandler('pause', () => this.emergencyStop('イヤホン一時停止で音声をロックしました'));
-      navigator.mediaSession.setActionHandler('stop', () => this.emergencyStop('イヤホン停止で音声をロックしました'));
-      navigator.mediaSession.setActionHandler('nexttrack', () => {
-        if (this.armed) this.onEarbudNext();
-      });
-    }
+    this.intentionalPause = false;
+    this._syncMediaSessionHandlers();
     this.onLockChange(true, '');
     return true;
   }
@@ -2703,6 +2951,7 @@ class ZeroLeakSpeechGuard {
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     this.intentionalPause = true;
     if (!this.sentinelAudio.paused) this.sentinelAudio.pause();
+    this._clearMediaSessionHandlers();
     if (wasArmed) {
       Utils.vibrate([60, 40, 60]);
       this.onLockChange(false, reason);
@@ -2728,7 +2977,7 @@ class ZeroLeakSpeechGuard {
     if (!this.armed || !items || items.length === 0) return;
     const first = items[0];
     const kindWord = first.kind === 'FIND' ? '確定お宝' : '要確認候補';
-    const msg = `瞭から返信。${items.length}件ヒット。1件目、${first.imageId}、${kindWord}、${first.titleOrFeature.slice(0, 22)}、${first.priceYen}円。`;
+    const msg = `返信あり。${items.length}件ヒット。1件目、${first.imageId}、${kindWord}、${first.titleOrFeature.slice(0, 22)}、${first.priceYen}円。`;
     this.speak(msg);
   }
 }
@@ -2750,7 +2999,6 @@ const ClipboardTreasureParser = {
 
     const rawLines = norm.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
 
-    // 第2段階の台帳登録用 BUY::（パイプ区切り行または BUY::NONE）を先に検査
     const stage2BuyLines = [];
     let hasBuyNone = false;
     for (const ln of rawLines) {
@@ -2768,7 +3016,6 @@ const ClipboardTreasureParser = {
       return { type: 'BUY_NONE' };
     }
 
-    // 第1段階の棚スキャン結果（FIND:: / TARGET:: / NONE:: / 座標付きBUY::）をステートマシン結合
     const startRe = /^(?:[-•+]\s*|\d+[.)]\s*)?(FIND|TARGET|BUY|NONE|PASS)\s*:\s*:/i;
     const noiseRe = /^(?:※|注[:：]?|まとめ|以上|参考|ソース|関連リンク|Sources?:|https?:\/\/\S+$)/i;
 
@@ -2812,7 +3059,13 @@ const ClipboardTreasureParser = {
       if (parts.length < 4) continue;
 
       const kind = (head === 'FIND' || head === 'BUY') ? 'FIND' : 'TARGET';
-      const imageId = parts[1].replace(/^ID\s*:\s*/i, '').trim().toUpperCase();
+      const imageId = parts[1]
+        .replace(/^[\[(<\s]*ID\s*:\s*/i, '')
+        .replace(/^[\[(<\s]+|[\])>\s]+$/g, '')
+        .trim()
+        .toUpperCase();
+      if (!imageId) continue;
+
       const nums = (parts[2].match(/-?\d+(?:\.\d+)?/g) || []).map(n => Math.round(Number(n)));
       if (nums.length < 4) continue;
 
@@ -2872,7 +3125,6 @@ const ClipboardTreasureParser = {
     return { type: 'UNKNOWN' };
   },
 
-  // 業務っぽさを完全に消し、息子「瞭」からの自然なLINE返信文へ変換
   formatRyoNaturalText(item) {
     const pStr = item.priceYen > 0 ? `${item.priceYen.toLocaleString()}円` : 'これ';
     if (item.kind === 'FIND') {
@@ -2891,7 +3143,7 @@ const ClipboardTreasureParser = {
 };
 
 // ============================================================================
-// 9. WHATWG準拠 高速CP932エンコーダ ＆ 2025年10月改正古物営業法・EC別CSV出力
+// 9. WHATWG準拠 高速CP932エンコーダ ＆ 古物営業法（特定7品目・税込1万円判定）・CSV出力
 // ============================================================================
 const Cp932Encoder = {
   table: null,
@@ -2916,7 +3168,6 @@ const Cp932Encoder = {
     tbl[0x00A5] = 0x5C;
     tbl[0x203E] = 0x7E;
 
-    // WHATWG仕様に従いNEC重複・外字領域(0xED〜0xF9)を除外して先勝ち登録
     const leadRanges = [[0x81, 0x9F], [0xE0, 0xEC], [0xFA, 0xFC]];
     for (const [s, e] of leadRanges) {
       for (let lead = s; lead <= e; lead++) {
@@ -2935,14 +3186,14 @@ const Cp932Encoder = {
       }
     }
 
-    tbl[0x301C] = tbl[0xFF5E]; // 〜 -> ～
-    tbl[0x2212] = tbl[0xFF0D]; // − -> －
+    tbl[0x301C] = tbl[0xFF5E];
+    tbl[0x2212] = tbl[0xFF0D];
     tbl[0x2010] = tbl[0xFF0D];
     tbl[0x2011] = tbl[0xFF0D];
     tbl[0x2012] = tbl[0xFF0D];
     tbl[0x2013] = tbl[0xFF0D];
-    tbl[0x2014] = tbl[0x2015]; // — -> ―
-    tbl[0x2016] = tbl[0x2225]; // ‖ -> ∥
+    tbl[0x2014] = tbl[0x2015];
+    tbl[0x2016] = tbl[0x2225];
     tbl[0x00A0] = 0x20;
     tbl[0x00A2] = tbl[0xFFE0];
     tbl[0x00A3] = tbl[0xFFE1];
@@ -2963,7 +3214,7 @@ const Cp932Encoder = {
         out.push(cp);
         continue;
       }
-      if (cp > 0xFFFF) continue; // 絵文字等のサロゲートペアを安全除去
+      if (cp > 0xFFFF) continue;
       let sjis = tbl[cp];
       if (sjis === 0 && cp !== 0) {
         const decomp = ch.normalize('NFKC');
@@ -3011,13 +3262,12 @@ class LedgerAndCsvExporter {
 
     const taxInc = Utils.parsePositiveInt(taxIncStr, 0);
     const parsedExc = Utils.parsePositiveInt(taxExcStr, 0);
-    const taxExc = parsedExc > 0 ? parsedExc : Math.ceil(taxInc / 1.1);
+    const taxExc = parsedExc > 0 ? parsedExc : Math.ceil((taxInc * 10) / 11);
     const expectedPrice = Math.max(300, Utils.parsePositiveInt(expectedPriceStr, 300));
     const cond = String(Math.min(6, Math.max(1, Utils.parsePositiveInt(condCode, 4))));
 
-    // 特定7品目のキーワード自動補完（フラグ漏れに対する二重フェイルセーフ）
     const combinedText = `${kobutsuCat} ${titleDraft} ${features}`;
-    const autoSpec7 = /書籍|本|コミック|雑誌|ゲームソフト|CD|DVD|Blu-ray|ブルーレイ|バイク|自動二輪|原付|室外機|ヒートポンプ|グレーチング/.test(combinedText);
+    const autoSpec7 = /書籍|本|コミック|雑誌|ゲームソフト|CD|DVD|Blu-ray|ブルーレイ|バイク|自動二輪|原付|室外機|ヒートポンプ|電線|グレーチング/.test(combinedText);
     const isSpecific7 = specificFlag === '1' || autoSpec7;
 
     const saleMustCats = ['美術品類', '時計・宝飾品類', '自動車', '自動二輪車及び原動機付自転車'];
@@ -3048,7 +3298,6 @@ class LedgerAndCsvExporter {
     };
   }
 
-  // 後から入力した店舗名・所在地マスタも全カゴアイテムへ動的反映して1万円・特定7品目を判定
   evaluateStatutoryObligations(items, storeMaster = {}) {
     const totalsExc = new Map();
     const totalsInc = new Map();
@@ -3067,16 +3316,15 @@ class LedgerAndCsvExporter {
       const groupExc = totalsExc.get(it.gKey) || 0;
       const groupInc = totalsInc.get(it.gKey) || 0;
       let level = 'opt';
-      let obligationLabel = '免除対象（税抜1万未満・税務控え）';
+      let obligationLabel = '免除対象（税込1万未満・税務控え）';
       if (it.isSpecific7) {
         level = 'must';
         obligationLabel = '法定必須（特定7品目：少額免除なし）';
-      } else if (groupExc >= 10000) {
-        level = 'must';
-        obligationLabel = '法定必須（同一会計税抜1万円以上）';
       } else if (groupInc >= 10000) {
-        level = 'warn';
-        obligationLabel = '記帳推奨（税込1万円以上・安全基準）';
+        level = 'must';
+        obligationLabel = groupExc >= 10000
+          ? '法定必須（同一会計1万円以上）'
+          : '法定必須（同一会計税込1万円以上）';
       }
       return { ...it, groupExc, groupInc, level, obligationLabel };
     });
@@ -3147,7 +3395,7 @@ class LedgerAndCsvExporter {
         '3',
         prefCode,
         '1',
-        '1', // 画像・カテゴリID未入力でもロールバックエラーにならないよう「1:非公開(下書き)」で安全登録
+        '1',
         '1',
         ''
       ]);
@@ -3166,7 +3414,6 @@ class LedgerAndCsvExporter {
     });
   }
 
-  // オークタウン仕様準拠（半角カンマ・引用符・生改行を完全サニタイズしてShift_JIS出力）
   buildYahooShiftJisFile(items, prefKanji = '長野県') {
     const condMap = {
       '1': '未使用', '2': '未使用に近い', '3': '目立った傷や汚れなし',
@@ -3223,7 +3470,7 @@ class LedgerAndCsvExporter {
   // === [PART 4/4 ここから：PART 3/4 のすぐ下に続けて最後まで貼り付けてください] ===
 
 // ============================================================================
-// 10. Androidスワイプバック誤終了防止 3階層ルーター (History API + CloseWatcher)
+// 10. Androidスワイプバック誤終了防止 3階層ルーター (裏管理履歴リーク防止＋CloseWatcher再武装)
 // ============================================================================
 class StealthLineRouter {
   constructor({ onViewApplied, onRootCloseBlocked }) {
@@ -3255,7 +3502,9 @@ class StealthLineRouter {
   }
 
   armRootCloseGuard() {
-    if (typeof window.CloseWatcher !== 'function' || this.rootWatcher) return;
+    if (typeof window.CloseWatcher !== 'function' || this.rootWatcher || this.currentView !== 'video') {
+      return;
+    }
     try {
       this.rootWatcher = new CloseWatcher();
       this.rootWatcher.oncancel = (e) => {
@@ -3272,10 +3521,35 @@ class StealthLineRouter {
     }
   }
 
-  // 必ずクリック・タップ等の User Activation 内から呼び出すこと
+  ensureRootGuardArmed() {
+    if (this.currentView === 'video' && !this.rootWatcher) {
+      this.armRootCloseGuard();
+    }
+  }
+
   pushViewWithActivation(targetView) {
     if (this.currentView === targetView) return;
     this.destroyRootGuard();
+
+    // 裏管理(settings)からトーク(talk)へ遷移する際、戻る操作で裏管理が再露出しないよう履歴を浄化する
+    if (this.currentView === 'settings' && targetView === 'talk') {
+      const curDepth = history.state && typeof history.state.depth === 'number' ? history.state.depth : 1;
+      this.currentView = 'talk';
+      this.onViewApplied('talk');
+      if (curDepth >= 2) {
+        history.back();
+      } else {
+        try {
+          history.replaceState({ view: 'talk', depth: 1 }, '');
+        } catch (_) {}
+      }
+      return;
+    }
+
+    if (targetView === 'video') {
+      this.stepBackOrFallback('video');
+      return;
+    }
 
     const nextDepth = targetView === 'settings'
       ? (this.currentView === 'talk' ? 2 : 1)
@@ -3302,7 +3576,7 @@ class StealthLineRouter {
 }
 
 // ============================================================================
-// 11. アプリ全体統合コントローラ（LINEビデオ通話 ＆ トークルーム「瞭」完全擬態）
+// 11. アプリ全体統合コントローラ（履歴完全復元・棚単位共有・ステルス擬態統合）
 // ============================================================================
 (function bootstrapLineHunterStealthApp() {
   const appShell = document.getElementById('app-shell');
@@ -3310,6 +3584,7 @@ class StealthLineRouter {
   const viewVideo = document.getElementById('view-video');
   const viewTalk = document.getElementById('view-talk');
   const stealthDrawer = document.getElementById('stealth-drawer');
+  const returnCatcherEl = document.getElementById('gemini-return-catcher');
 
   const videoEl = document.getElementById('cam-video');
   const pipBox = document.getElementById('call-pip-box');
@@ -3317,34 +3592,46 @@ class StealthLineRouter {
   const pipGhostCanvas = document.getElementById('pip-ghost-canvas');
   const pipCamoffMask = document.getElementById('pip-camoff-mask');
   const pipPresetToast = document.getElementById('pip-preset-toast');
+  const mfSliderBar = document.getElementById('mf-slider-bar');
   const talkTimeline = document.getElementById('talk-timeline');
   const talkInput = document.getElementById('talk-input');
+  const manualBuyInput = document.getElementById('manual-buy-input');
 
   const MAX_ACTIVE_PHOTO_CANVASES = 10;
+
+  const savedMode = localStorage.getItem('LH_CAPTURE_MODE');
+  const validModes = ['quad', 'lr_split', 'stage4'];
 
   const state = {
     peerName: localStorage.getItem('LH_PEER_NAME') || '瞭',
     lineTheme: localStorage.getItem('LH_LINE_THEME') || 'light',
-    shelfNum: Math.max(1, Number.parseInt(localStorage.getItem('LH_SHELF_NUM') || '1', 10) || 1),
-    mode: 'quad', // 'quad' | 'lr_split' | 'stage4'
-    lrStep: 'L',
-    stage4ItemSeq: 1,
-    stage4ShotSeq: 1,
-    stage4RefHint: '',
+    mediaKeyMode: localStorage.getItem('LH_MEDIA_KEY_MODE') || 'stealth',
+    ttsRate: Number.parseFloat(localStorage.getItem('LH_TTS_RATE') || '1.30') || 1.30,
 
-    pipCamMasked: false,
+    shelfNum: Math.max(1, Number.parseInt(localStorage.getItem('LH_SHELF_NUM') || '1', 10) || 1),
+    mode: validModes.includes(savedMode) ? savedMode : 'quad',
+    lrStep: 'L',
+    stage4ItemSeq: Math.max(1, Number.parseInt(localStorage.getItem('LH_STAGE4_ITEM_SEQ') || '1', 10) || 1),
+    stage4ShotSeq: 1,
+    stage4RefHint: localStorage.getItem('LH_STAGE4_REF_HINT') || '',
+
+    pipCamMasked: localStorage.getItem('LH_PIP_MASKED') !== '0',
     isCapturing: false,
+    isSharing: false,
+    isDownloadingQueued: false,
     consecutiveBlur: 0,
 
-    pendingQueue: [],    // { queueId, imageId, shelfId, fileName, mimeType, shareBlob, file }[]
-    lastSharedQueue: [], // 直前送信バッチ控え（1タップ再送用）
-    undoStack: [],       // モード状態込みの厳密Undo履歴
+    pendingQueue: [],
+    lastSharedQueue: [],
+    undoStack: [],
 
     latestFindings: [],
     speakingIdx: 0,
     hasUnreadFindings: false,
-    lastClipboardSig: '',
-    renderedPhotoCanvases: [],
+    lastClipboardSig: localStorage.getItem('LH_LAST_CLIP_SIG') || '',
+    renderedPhotoEntries: [],
+    lastMsgOrder: 0,
+    manualBuyStagedLines: null,
 
     imgFormat: localStorage.getItem('LH_IMG_FMT') || 'webp',
     blurSens: localStorage.getItem('LH_BLUR_SENS') || 'std',
@@ -3357,6 +3644,7 @@ class StealthLineRouter {
     callSeconds: 0,
     miniToastTimer: null,
     presetToastTimer: null,
+    talkHintTimer: null,
     wakeLockSentinel: null
   };
 
@@ -3368,9 +3656,10 @@ class StealthLineRouter {
   });
 
   const speechGuard = new ZeroLeakSpeechGuard({
+    mediaKeyMode: state.mediaKeyMode,
     onLockChange: (armed, reason) => {
       syncAudioButtonsUi();
-      if (reason) showCallMiniToast(reason, 2800);
+      if (reason) notifyOperatorStatus(reason, 2800);
     },
     onEarbudNext: () => {
       if (router.currentView === 'talk' && state.latestFindings.length > 0) {
@@ -3382,6 +3671,7 @@ class StealthLineRouter {
       }
     }
   });
+  speechGuard.ttsRate = state.ttsRate;
 
   const router = new StealthLineRouter({
     onViewApplied: (viewName) => {
@@ -3392,8 +3682,19 @@ class StealthLineRouter {
     }
   });
 
+  // 通話画面タップ時にCloseWatcherが消費済みであれば即座に再登録する
+  viewVideo.addEventListener('pointerdown', () => {
+    router.ensureRootGuardArmed();
+  }, { passive: true });
+
   function formatShelfCode(num) {
     return 'S' + String(num).padStart(2, '0');
+  }
+
+  function nextMsgOrder() {
+    const candidate = Date.now() * 1000;
+    state.lastMsgOrder = candidate > state.lastMsgOrder ? candidate : (state.lastMsgOrder + 1);
+    return state.lastMsgOrder;
   }
 
   function wrapQueueRecordWithFile(rec) {
@@ -3403,17 +3704,65 @@ class StealthLineRouter {
     return { ...rec, file };
   }
 
+  function pruneUndoStackByQueueIds(removedIds) {
+    if (!removedIds || removedIds.length === 0) return;
+    const remSet = new Set(removedIds);
+    for (let i = state.undoStack.length - 1; i >= 0; i--) {
+      const snap = state.undoStack[i];
+      snap.addedQueueIds = snap.addedQueueIds.filter(id => !remSet.has(id));
+      if (snap.addedQueueIds.length === 0) {
+        state.undoStack.splice(i, 1);
+      }
+    }
+  }
+
+  function resetClipboardSignature() {
+    state.lastClipboardSig = '';
+    try { localStorage.removeItem('LH_LAST_CLIP_SIG'); } catch (_) {}
+  }
+
   function persistSettings() {
-    localStorage.setItem('LH_PEER_NAME', state.peerName);
-    localStorage.setItem('LH_LINE_THEME', state.lineTheme);
-    localStorage.setItem('LH_SHELF_NUM', String(state.shelfNum));
-    localStorage.setItem('LH_IMG_FMT', state.imgFormat);
-    localStorage.setItem('LH_BLUR_SENS', state.blurSens);
-    localStorage.setItem('LH_MERCARI_ENC', state.mercariEncoding);
-    localStorage.setItem('LH_PREF_CODE', state.prefCode);
-    localStorage.setItem('LH_STORE_CORP', state.storeCorp);
-    localStorage.setItem('LH_STORE_ADDR', state.storeAddr);
-    localStorage.setItem('LH_STORE_VERIFY', state.storeVerify);
+    try {
+      localStorage.setItem('LH_PEER_NAME', state.peerName);
+      localStorage.setItem('LH_LINE_THEME', state.lineTheme);
+      localStorage.setItem('LH_MEDIA_KEY_MODE', state.mediaKeyMode);
+      localStorage.setItem('LH_TTS_RATE', String(state.ttsRate));
+      localStorage.setItem('LH_SHELF_NUM', String(state.shelfNum));
+      localStorage.setItem('LH_CAPTURE_MODE', state.mode);
+      localStorage.setItem('LH_STAGE4_ITEM_SEQ', String(state.stage4ItemSeq));
+      localStorage.setItem('LH_STAGE4_REF_HINT', state.stage4RefHint);
+      localStorage.setItem('LH_PIP_MASKED', state.pipCamMasked ? '1' : '0');
+      localStorage.setItem('LH_IMG_FMT', state.imgFormat);
+      localStorage.setItem('LH_BLUR_SENS', state.blurSens);
+      localStorage.setItem('LH_MERCARI_ENC', state.mercariEncoding);
+      localStorage.setItem('LH_PREF_CODE', state.prefCode);
+      localStorage.setItem('LH_STORE_CORP', state.storeCorp);
+      localStorage.setItem('LH_STORE_ADDR', state.storeAddr);
+      localStorage.setItem('LH_STORE_VERIFY', state.storeVerify);
+      if (state.lastClipboardSig) {
+        localStorage.setItem('LH_LAST_CLIP_SIG', state.lastClipboardSig.slice(0, 4000));
+      } else {
+        localStorage.removeItem('LH_LAST_CLIP_SIG');
+      }
+    } catch (_) {}
+  }
+
+  function armReturnCatcher(armed) {
+    if (armed) {
+      returnCatcherEl.style.display = 'block';
+      try { sessionStorage.setItem('LH_AWAITING_GEMINI', '1'); } catch (_) {}
+    } else {
+      returnCatcherEl.style.display = 'none';
+      try { sessionStorage.removeItem('LH_AWAITING_GEMINI'); } catch (_) {}
+    }
+  }
+
+  function advanceStage4ItemIfDirty() {
+    if (state.stage4ShotSeq > 1) {
+      state.stage4ItemSeq++;
+      state.stage4ShotSeq = 1;
+      persistSettings();
+    }
   }
 
   function paintDefaultPipAmbient() {
@@ -3456,7 +3805,7 @@ class StealthLineRouter {
     if (viewName === 'settings') {
       camera.stopStream(true);
       stealthDrawer.style.display = 'flex';
-      document.getElementById('ops-cam-diag').textContent = camera.getDiagnosticsText();
+      refreshSubtleCallIndicators();
       refreshCartUi();
     } else if (viewName === 'talk') {
       camera.stopStream(true);
@@ -3487,6 +3836,25 @@ class StealthLineRouter {
     }
   }
 
+  function flashTalkInputHint(text, durationMs = 2200) {
+    clearTimeout(state.talkHintTimer);
+    talkInput.placeholder = text;
+    if (durationMs > 0) {
+      state.talkHintTimer = setTimeout(() => {
+        talkInput.placeholder = 'Aa';
+      }, durationMs);
+    }
+  }
+
+  // トーク履歴をシステムエラー文で汚さず、現在画面に応じてステルス通知を出す
+  function notifyOperatorStatus(text, durationMs = 2200) {
+    if (router.currentView === 'talk') {
+      flashTalkInputHint(text, durationMs);
+    } else {
+      showCallMiniToast(text, durationMs);
+    }
+  }
+
   function flashPipPresetBadge(shortText) {
     pipPresetToast.textContent = shortText;
     pipPresetToast.style.opacity = '1';
@@ -3496,17 +3864,71 @@ class StealthLineRouter {
     }, 1400);
   }
 
-  // 通話品質表示（HD等）にカモフラージュした極小インジケータと未読バッジ同期
+  // 棚・個体境界を守って10枚以下のアトミック送信バッチを切り出す
+  function selectAtomicShareBatch(queueList, maxFiles = 10) {
+    if (!queueList || queueList.length === 0) return [];
+
+    const shelfGroups = [];
+    const groupIndexMap = new Map();
+    for (const item of queueList) {
+      const gKey = item.shelfId || item.unitGroup || item.queueId;
+      if (!groupIndexMap.has(gKey)) {
+        groupIndexMap.set(gKey, shelfGroups.length);
+        shelfGroups.push([]);
+      }
+      shelfGroups[groupIndexMap.get(gKey)].push(item);
+    }
+
+    const selected = [];
+    for (let i = 0; i < shelfGroups.length; i++) {
+      const grp = shelfGroups[i];
+      if (selected.length === 0 && grp.length > maxFiles) {
+        const subGroups = [];
+        const subMap = new Map();
+        for (const it of grp) {
+          const uKey = it.unitGroup || it.imageId || it.queueId;
+          if (!subMap.has(uKey)) {
+            subMap.set(uKey, subGroups.length);
+            subGroups.push([]);
+          }
+          subGroups[subMap.get(uKey)].push(it);
+        }
+        for (const sub of subGroups) {
+          if (selected.length === 0 && sub.length > maxFiles) {
+            return sub.slice(0, maxFiles);
+          }
+          if (selected.length + sub.length > maxFiles) break;
+          selected.push(...sub);
+        }
+        break;
+      }
+
+      if (selected.length + grp.length > maxFiles) {
+        break;
+      }
+      selected.push(...grp);
+    }
+
+    return selected;
+  }
+
   function refreshSubtleCallIndicators() {
     const qLen = state.pendingQueue.length;
+    const lastLen = state.lastSharedQueue.length;
+    const nextBatchLen = selectAtomicShareBatch(state.pendingQueue, 10).length;
+    const streaming = camera.isStreaming();
+
     const codecCode = state.mode === 'quad'
-      ? (camera.isStreaming() ? 'HD' : '')
+      ? (streaming ? 'HD' : '')
       : state.mode === 'lr_split'
         ? `HD·${state.lrStep}`
         : `HD+${state.stage4ShotSeq}`;
 
     const subtleEl = document.getElementById('call-subtle-state');
     subtleEl.textContent = qLen > 0 ? `${codecCode} (${qLen})`.trim() : codecCode;
+
+    // 手動ピントスライダーはカメラ稼働中かつショーケースプリセット時のみ表示し、休止時は自動隠蔽
+    mfSliderBar.style.display = (streaming && camera.currentPreset.key === 'showcase') ? 'flex' : 'none';
 
     const micBtn = document.getElementById('btn-call-mic');
     micBtn.classList.toggle('is-active-white', state.mode !== 'quad');
@@ -3531,9 +3953,15 @@ class StealthLineRouter {
 
     document.getElementById('shelf-num-display').textContent = formatShelfCode(state.shelfNum);
     document.getElementById('ops-mode-select').value = state.mode;
+    const batchHint = qLen > nextBatchLen ? `（次回棚単位送信：${nextBatchLen}枚）` : '';
     document.getElementById('ops-queue-info').textContent =
-      `未送信キュー：${qLen}枚 / 直前送信控え：${state.lastSharedQueue.length}枚`;
+      `未送信キュー：${qLen}枚${batchHint} / 直前送信控え：${lastLen}枚`;
     document.getElementById('ops-cam-diag').textContent = camera.getDiagnosticsText();
+
+    document.getElementById('btn-reshare-last').disabled = lastLen === 0;
+    document.getElementById('btn-undo-shot').disabled = state.undoStack.length === 0;
+    document.getElementById('btn-clear-queue').disabled = qLen === 0;
+    document.getElementById('btn-download-queued').disabled = qLen === 0 || state.isDownloadingQueued;
   }
 
   function syncAudioButtonsUi() {
@@ -3554,7 +3982,7 @@ class StealthLineRouter {
     }
   }
 
-  // --- LINEトークルーム タイムライン描画 ---
+  // --- LINEトークルーム 描画＆IndexedDB永続化 ---
   function scrollToTalkBottom() {
     requestAnimationFrame(() => {
       talkTimeline.scrollTop = talkTimeline.scrollHeight;
@@ -3568,26 +3996,25 @@ class StealthLineRouter {
     return wrap;
   }
 
-  function appendDateChipIfNeeded() {
-    const todayLabel = Utils.getJstDateChipLabel();
+  function appendDateChipIfNeeded(dateLabel = Utils.getJstDateChipLabel()) {
     const chips = talkTimeline.querySelectorAll('.talk-date-chip');
     const lastChip = chips.length > 0 ? chips[chips.length - 1] : null;
-    if (!lastChip || lastChip.textContent !== todayLabel) {
+    if (!lastChip || lastChip.textContent !== dateLabel) {
       const chip = document.createElement('div');
       chip.className = 'talk-date-chip';
-      chip.textContent = todayLabel;
+      chip.textContent = dateLabel;
       talkTimeline.appendChild(chip);
     }
   }
 
-  function appendSelfTextBubble(text, readLabel = '既読') {
-    appendDateChipIfNeeded();
+  function renderSelfTextBubbleDom({ text, readLabel = '既読', dateLabel, timeStr, autoScroll = true }) {
+    appendDateChipIfNeeded(dateLabel);
     const row = document.createElement('div');
     row.className = 'msg-row self';
 
     const meta = document.createElement('div');
     meta.className = 'line-meta-col self-meta';
-    meta.innerHTML = `<span>${readLabel}</span><span>${Utils.getJstShortTime()}</span>`;
+    meta.innerHTML = `<span>${readLabel}</span><span>${timeStr}</span>`;
 
     const bubble = document.createElement('div');
     bubble.className = 'line-bubble-self';
@@ -3596,11 +4023,32 @@ class StealthLineRouter {
     row.appendChild(meta);
     row.appendChild(bubble);
     talkTimeline.appendChild(row);
-    scrollToTalkBottom();
+    if (autoScroll) scrollToTalkBottom();
   }
 
-  function appendPeerTextOnlyBubble(text) {
-    appendDateChipIfNeeded();
+  async function appendSelfTextBubble(text, readLabel = '既読', persist = true) {
+    const dateLabel = Utils.getJstDateChipLabel();
+    const timeStr = Utils.getJstShortTime();
+    renderSelfTextBubbleDom({ text, readLabel, dateLabel, timeStr, autoScroll: true });
+    if (persist) {
+      const order = nextMsgOrder();
+      try {
+        await TreasureVaultDB.saveTalkMessage({
+          msgId: `m_${order}`,
+          order,
+          role: 'self',
+          kind: 'text',
+          text,
+          readLabel,
+          dateLabel,
+          timeStr
+        });
+      } catch (_) {}
+    }
+  }
+
+  function renderPeerTextOnlyBubbleDom({ text, dateLabel, timeStr, autoScroll = true }) {
+    appendDateChipIfNeeded(dateLabel);
     const row = document.createElement('div');
     row.className = 'msg-row peer';
     row.appendChild(createPeerMiniAvatarSvg());
@@ -3617,40 +4065,60 @@ class StealthLineRouter {
 
     const meta = document.createElement('div');
     meta.className = 'line-meta-col';
-    meta.innerHTML = `<span>${Utils.getJstShortTime()}</span>`;
+    meta.innerHTML = `<span>${timeStr}</span>`;
 
     wrap.appendChild(bubble);
     wrap.appendChild(meta);
     col.appendChild(wrap);
     row.appendChild(col);
     talkTimeline.appendChild(row);
-    scrollToTalkBottom();
+    if (autoScroll) scrollToTalkBottom();
   }
 
-  // 連続稼働時のRAM肥大化を防ぐため、古いCanvasピクセルバッファを上限10枚で自動解放
-  function enforceCanvasMemoryCap(newCanvas) {
-    state.renderedPhotoCanvases.push(newCanvas);
-    while (state.renderedPhotoCanvases.length > MAX_ACTIVE_PHOTO_CANVASES) {
-      const oldest = state.renderedPhotoCanvases.shift();
-      if (oldest && oldest.parentNode) {
-        const placeholder = document.createElement('div');
-        placeholder.style.cssText = 'padding:18px 12px;font-size:12px;color:#ADB5BD;text-align:center;background:#1E2229;';
-        placeholder.textContent = '以前の写真をメモリ解放しました';
-        oldest.width = 0;
-        oldest.height = 0;
-        oldest.replaceWith(placeholder);
+  async function appendPeerTextOnlyBubble(text, persist = true) {
+    const dateLabel = Utils.getJstDateChipLabel();
+    const timeStr = Utils.getJstShortTime();
+    renderPeerTextOnlyBubbleDom({ text, dateLabel, timeStr, autoScroll: true });
+    if (persist) {
+      const order = nextMsgOrder();
+      try {
+        await TreasureVaultDB.saveTalkMessage({
+          msgId: `m_${order}`,
+          order,
+          role: 'peer',
+          kind: 'text',
+          text,
+          dateLabel,
+          timeStr
+        });
+      } catch (_) {}
+    }
+  }
+
+  function registerActivePhotoCanvas(canvasEl, collapseFn) {
+    state.renderedPhotoEntries = state.renderedPhotoEntries.filter(
+      e => e.canvas !== canvasEl && e.canvas.isConnected
+    );
+    state.renderedPhotoEntries.push({ canvas: canvasEl, collapseFn });
+
+    while (state.renderedPhotoEntries.length > MAX_ACTIVE_PHOTO_CANVASES) {
+      const oldest = state.renderedPhotoEntries.shift();
+      if (oldest && typeof oldest.collapseFn === 'function') {
+        oldest.collapseFn();
       }
     }
   }
 
-  async function appendFindingTalkGroup(finding, idxSeed) {
-    appendDateChipIfNeeded();
-    const quadRecord = await TreasureVaultDB.getCleanQuadrant(finding.imageId);
-    const cleanBlob = quadRecord ? quadRecord.cleanBlob : null;
-    const seedKey = `${finding.imageId}-${idxSeed}`;
-    const timeStr = Utils.getJstShortTime();
+  async function renderFindingTalkGroupDom({
+    finding,
+    seedKey,
+    dateLabel,
+    timeStr,
+    deferPhotoDecode = false,
+    autoScroll = true
+  }) {
+    appendDateChipIfNeeded(dateLabel);
 
-    // 1段目：瞭からの手書き赤丸付き棚写真カード（タップで全体⇔2.3倍拡大トグル）
     const photoRow = document.createElement('div');
     photoRow.className = 'msg-row peer';
     photoRow.appendChild(createPeerMiniAvatarSvg());
@@ -3662,17 +4130,56 @@ class StealthLineRouter {
 
     const card = document.createElement('div');
     card.className = 'line-photo-card';
-    const cvs = document.createElement('canvas');
-    card.appendChild(cvs);
 
+    let cvs = null;
     let zoomed = false;
-    await StealthVisualComposer.renderTalkPhotoCanvas(cvs, cleanBlob, finding.bbox, seedKey, zoomed);
-    enforceCanvasMemoryCap(cvs);
+    let collapsedBox = null;
+
+    const collapseToLightweightCard = () => {
+      if (cvs) {
+        cvs.width = 0;
+        cvs.height = 0;
+        cvs.remove();
+        cvs = null;
+      }
+      if (!collapsedBox) {
+        collapsedBox = document.createElement('div');
+        collapsedBox.style.cssText = 'padding:22px 12px;font-size:12px;color:#CED4DA;text-align:center;background:#1E2229;';
+        collapsedBox.textContent = `写真を表示（${finding.imageId}）`;
+        card.appendChild(collapsedBox);
+      }
+    };
+
+    const loadAndDrawCanvas = async (targetZoom = false) => {
+      const quadRecord = await TreasureVaultDB.getCleanQuadrant(finding.imageId);
+      const cleanBlob = quadRecord ? quadRecord.cleanBlob : null;
+      if (collapsedBox) {
+        collapsedBox.remove();
+        collapsedBox = null;
+      }
+      if (!cvs) {
+        cvs = document.createElement('canvas');
+        card.appendChild(cvs);
+      }
+      zoomed = targetZoom;
+      await StealthVisualComposer.renderTalkPhotoCanvas(cvs, cleanBlob, finding.bbox, seedKey, zoomed);
+      if (cleanBlob) {
+        registerActivePhotoCanvas(cvs, collapseToLightweightCard);
+      }
+    };
+
+    if (deferPhotoDecode) {
+      collapseToLightweightCard();
+    } else {
+      await loadAndDrawCanvas(false);
+    }
 
     card.addEventListener('click', async () => {
-      if (!cleanBlob || cvs.width === 0) return;
-      zoomed = !zoomed;
-      await StealthVisualComposer.renderTalkPhotoCanvas(cvs, cleanBlob, finding.bbox, seedKey, zoomed);
+      if (!cvs || cvs.width === 0) {
+        await loadAndDrawCanvas(false);
+      } else {
+        await loadAndDrawCanvas(!zoomed);
+      }
     });
 
     const photoMeta = document.createElement('div');
@@ -3685,7 +4192,6 @@ class StealthLineRouter {
     photoRow.appendChild(photoCol);
     talkTimeline.appendChild(photoRow);
 
-    // 2段目：瞭の自然な会話吹き出し（タップでそのまま現物裏面撮影モードへ移行）
     const textRow = document.createElement('div');
     textRow.className = 'msg-row peer';
     const spacer = document.createElement('div');
@@ -3704,9 +4210,11 @@ class StealthLineRouter {
 
     bubble.addEventListener('click', async () => {
       speechGuard.speak(naturalMsg);
+      advanceStage4ItemIfDirty();
       state.mode = 'stage4';
       state.stage4ShotSeq = 1;
       state.stage4RefHint = `${finding.imageId}_${finding.titleOrFeature}`;
+      persistSettings();
       router.stepBackOrFallback('video');
       try {
         await camera.startStream();
@@ -3725,40 +4233,149 @@ class StealthLineRouter {
     textRow.appendChild(textCol);
     talkTimeline.appendChild(textRow);
 
+    if (autoScroll) scrollToTalkBottom();
+  }
+
+  async function appendFindingTalkGroup(finding, idxSeed, persist = true) {
+    const dateLabel = Utils.getJstDateChipLabel();
+    const timeStr = Utils.getJstShortTime();
+    const seedKey = `${finding.imageId}-${idxSeed}`;
+
+    await renderFindingTalkGroupDom({
+      finding,
+      seedKey,
+      dateLabel,
+      timeStr,
+      deferPhotoDecode: false,
+      autoScroll: true
+    });
+
+    if (persist) {
+      const order = nextMsgOrder();
+      try {
+        await TreasureVaultDB.saveTalkMessage({
+          msgId: `m_${order}`,
+          order,
+          role: 'peer',
+          kind: 'finding',
+          finding,
+          seedKey,
+          dateLabel,
+          timeStr
+        });
+      } catch (_) {}
+    }
+  }
+
+  async function restoreOrSeedTalkHistory() {
+    talkTimeline.innerHTML = '';
+    state.renderedPhotoEntries = [];
+
+    let saved = [];
+    try {
+      saved = await TreasureVaultDB.getAllTalkMessages();
+    } catch (_) {
+      saved = [];
+    }
+
+    if (saved.length === 0) {
+      await appendSelfTextBubble('いま着いたから順番に写真送るわ', '既読', true);
+      await appendPeerTextOnlyBubble('了解！よさそうなのあったら赤丸つけて返すね', true);
+      return;
+    }
+
+    const maxSavedOrder = saved.reduce((mx, m) => Math.max(mx, Number(m.order) || 0), 0);
+    if (maxSavedOrder > state.lastMsgOrder) {
+      state.lastMsgOrder = maxSavedOrder;
+    }
+
+    const findingIndices = [];
+    for (let i = 0; i < saved.length; i++) {
+      if (saved[i].kind === 'finding' && saved[i].finding) {
+        findingIndices.push(i);
+      }
+    }
+    const eagerSet = new Set(findingIndices.slice(-MAX_ACTIVE_PHOTO_CANVASES));
+    const restoredFindings = [];
+
+    for (let i = 0; i < saved.length; i++) {
+      const msg = saved[i];
+      if (msg.role === 'self' && msg.kind === 'text') {
+        renderSelfTextBubbleDom({
+          text: msg.text,
+          readLabel: msg.readLabel || '既読',
+          dateLabel: msg.dateLabel || Utils.getJstDateChipLabel(),
+          timeStr: msg.timeStr || '',
+          autoScroll: false
+        });
+      } else if (msg.role === 'peer' && msg.kind === 'text') {
+        renderPeerTextOnlyBubbleDom({
+          text: msg.text,
+          dateLabel: msg.dateLabel || Utils.getJstDateChipLabel(),
+          timeStr: msg.timeStr || '',
+          autoScroll: false
+        });
+      } else if (msg.kind === 'finding' && msg.finding) {
+        restoredFindings.push(msg.finding);
+        await renderFindingTalkGroupDom({
+          finding: msg.finding,
+          seedKey: msg.seedKey || `${msg.finding.imageId}-${i}`,
+          dateLabel: msg.dateLabel || Utils.getJstDateChipLabel(),
+          timeStr: msg.timeStr || '',
+          deferPhotoDecode: !eagerSet.has(i),
+          autoScroll: false
+        });
+      }
+    }
+
+    if (restoredFindings.length > 0) {
+      state.latestFindings = restoredFindings.slice(-10);
+    }
     scrollToTalkBottom();
   }
 
-  function seedInitialRealisticTalk() {
-    if (talkTimeline.children.length > 0) return;
-    appendSelfTextBubble('いま着いたから順番に写真送るわ');
-    appendPeerTextOnlyBubble('了解！よさそうなのあったら赤丸つけて返すね');
-  }
-
-  // --- ノールック無音シャッター処理 ---
+  // --- ノールック無音シャッター処理（排他ロック・中断検知・連続維持・重複置換） ---
   async function handleNolookShutter() {
-    if (state.isCapturing || router.currentView !== 'video') return;
+    if (state.isCapturing || camera.isStarting() || router.currentView !== 'video') return;
 
     if (!camera.isStreaming()) {
+      state.isCapturing = true;
       try {
-        await camera.startStream();
-        Utils.vibrate(HAPTIC_PATTERNS.WAKE);
-        refreshSubtleCallIndicators();
+        const started = await camera.startStream();
+        if (started) {
+          Utils.vibrate(HAPTIC_PATTERNS.WAKE);
+          refreshSubtleCallIndicators();
+        }
       } catch (_) {
         showCallMiniToast('カメラ権限を確認してください', 2600);
+      } finally {
+        state.isCapturing = false;
       }
       return;
     }
 
     state.isCapturing = true;
     try {
-      const shot = await camera.captureSharpNativeFrame(state.blurSens);
+      const shot = await camera.captureSharpNativeFrame(state.blurSens, { keepAlive: true });
 
-      // 1回目のブレ検知時は長3連バイブで即座に再撮影を促す（2回連続時は低コントラスト棚として通過）
+      // バースト撮影中に共有・画面移動・バックグラウンド化で停止していた場合は黒画像を破棄して無音終了
+      if (
+        !camera.isStreaming() ||
+        router.currentView !== 'video' ||
+        document.visibilityState !== 'visible' ||
+        !shot.canvas ||
+        shot.canvas.width === 0
+      ) {
+        camera.releaseScratchMemory();
+        refreshSubtleCallIndicators();
+        return;
+      }
+
       if (!shot.isSharp && state.consecutiveBlur < 1) {
         state.consecutiveBlur++;
         Utils.vibrate(HAPTIC_PATTERNS.BLUR_WARN);
         showCallMiniToast('通信が不安定です（再タップ）', 2200);
-        await camera.startStream();
+        camera.releaseScratchMemory();
         refreshSubtleCallIndicators();
         return;
       }
@@ -3783,11 +4400,19 @@ class StealthLineRouter {
         });
         camera.releaseScratchMemory();
 
-        await TreasureVaultDB.saveShelfCapture(shelfId, cleanQuadrants);
-        await TreasureVaultDB.appendPendingQueueItems(queueEntries);
+        await TreasureVaultDB.saveShelfCapture(shelfId, cleanQuadrants, {
+          resetUnlockedQuadrants: true
+        });
+        const removedQueueIds = await TreasureVaultDB.replaceAndAppendPendingQueueItems(queueEntries, {
+          replaceShelfId: shelfId
+        });
 
-        const wrapped = queueEntries.map(wrapQueueRecordWithFile);
-        state.pendingQueue.push(...wrapped);
+        if (removedQueueIds.length > 0) {
+          const remSet = new Set(removedQueueIds);
+          state.pendingQueue = state.pendingQueue.filter(q => !remSet.has(q.queueId));
+          pruneUndoStackByQueueIds(removedQueueIds);
+        }
+        state.pendingQueue.push(...queueEntries.map(wrapQueueRecordWithFile));
         undoSnapshot.addedQueueIds = queueEntries.map(q => q.queueId);
         state.undoStack.push(undoSnapshot);
 
@@ -3804,22 +4429,34 @@ class StealthLineRouter {
           formatKey: state.imgFormat
         });
 
-        await TreasureVaultDB.saveShelfCapture(shelfId, cleanQuadrants);
-        await TreasureVaultDB.appendPendingQueueItems(queueEntries);
+        // DB非同期書き込み前にゴースト描画を済ませて即時バッファ解放する
+        if (curSide === 'L') {
+          StealthVisualComposer.renderLeftOverlapGhost(shot.canvas, pipGhostCanvas);
+        }
+        camera.releaseScratchMemory();
 
-        const wrapped = queueEntries.map(wrapQueueRecordWithFile);
-        state.pendingQueue.push(...wrapped);
+        await TreasureVaultDB.saveShelfCapture(shelfId, cleanQuadrants, {
+          resetUnlockedQuadrants: curSide === 'L'
+        });
+
+        const replaceOpts = curSide === 'L'
+          ? { replaceShelfId: shelfId }
+          : { replaceImageIds: queueEntries.map(q => q.imageId) };
+        const removedQueueIds = await TreasureVaultDB.replaceAndAppendPendingQueueItems(queueEntries, replaceOpts);
+
+        if (removedQueueIds.length > 0) {
+          const remSet = new Set(removedQueueIds);
+          state.pendingQueue = state.pendingQueue.filter(q => !remSet.has(q.queueId));
+          pruneUndoStackByQueueIds(removedQueueIds);
+        }
+        state.pendingQueue.push(...queueEntries.map(wrapQueueRecordWithFile));
         undoSnapshot.addedQueueIds = queueEntries.map(q => q.queueId);
         state.undoStack.push(undoSnapshot);
 
         if (curSide === 'L') {
-          StealthVisualComposer.renderLeftOverlapGhost(shot.canvas, pipGhostCanvas);
-          camera.releaseScratchMemory();
           state.lrStep = 'R';
           Utils.vibrate(HAPTIC_PATTERNS.SHUTTER_OK);
-          await camera.startStream();
         } else {
-          camera.releaseScratchMemory();
           pipGhostCanvas.style.display = 'none';
           state.lrStep = 'L';
           state.shelfNum++;
@@ -3838,98 +4475,146 @@ class StealthLineRouter {
         });
         camera.releaseScratchMemory();
 
-        await TreasureVaultDB.appendPendingQueueItems([queueEntry]);
+        const removedQueueIds = await TreasureVaultDB.replaceAndAppendPendingQueueItems([queueEntry], {
+          replaceImageIds: [queueEntry.imageId]
+        });
+        if (removedQueueIds.length > 0) {
+          const remSet = new Set(removedQueueIds);
+          state.pendingQueue = state.pendingQueue.filter(q => !remSet.has(q.queueId));
+          pruneUndoStackByQueueIds(removedQueueIds);
+        }
+
         state.pendingQueue.push(wrapQueueRecordWithFile(queueEntry));
         undoSnapshot.addedQueueIds = [queueEntry.queueId];
         state.undoStack.push(undoSnapshot);
 
         state.stage4ShotSeq++;
         Utils.vibrate(HAPTIC_PATTERNS.SHUTTER_OK);
-        await camera.startStream();
         refreshSubtleCallIndicators();
       }
-    } catch (err) {
-      showCallMiniToast('接続エラーが発生しました', 2400);
+    } catch (_) {
+      camera.releaseScratchMemory();
+      if (router.currentView === 'video' && document.visibilityState === 'visible') {
+        showCallMiniToast('接続エラーが発生しました', 2400);
+      }
     } finally {
       state.isCapturing = false;
     }
   }
 
-  // --- 同期1タップ Web Share 共有（Transient User Activation 完全維持） ---
+  // --- 棚単位アトミック Web Share 共有（User Activation 同期呼び出し厳守） ---
   function shareQueueBatch(sourceBucket = 'pending') {
+    if (state.isSharing) return;
+
     camera.stopStream(true);
     camera.releaseScratchMemory();
+    refreshSubtleCallIndicators();
 
     const targetList = sourceBucket === 'last_shared' ? state.lastSharedQueue : state.pendingQueue;
     if (targetList.length === 0) {
-      if (router.currentView === 'video') {
-        showCallMiniToast('送信待ちの写真がありません', 2000);
-      }
+      notifyOperatorStatus('送信待ちの写真がありません', 2000);
       return;
     }
 
-    // Gemini 1プロンプト上限10枚を厳守
-    const batch = targetList.slice(0, 10);
+    const batch = sourceBucket === 'last_shared'
+      ? targetList.slice(0, 10)
+      : selectAtomicShareBatch(targetList, 10);
     const files = batch.map(item => item.file);
 
     if (typeof navigator.share !== 'function' || (navigator.canShare && !navigator.canShare({ files }))) {
-      showCallMiniToast('共有非対応環境です（環境設定から保存可）', 2800);
+      notifyOperatorStatus('共有非対応環境です（環境設定から保存可）', 2800);
       return;
     }
 
-    document.getElementById('gemini-return-catcher').style.display = 'flex';
+    state.isSharing = true;
+    armReturnCatcher(true);
 
     navigator.share({ files })
       .then(async () => {
         if (sourceBucket === 'pending') {
-          const ids = batch.map(b => b.queueId);
-          await TreasureVaultDB.moveBatchToLastShared(ids);
+          const sentIdSet = new Set(batch.map(b => b.queueId));
+          const sentIds = Array.from(sentIdSet);
+          await TreasureVaultDB.moveBatchToLastShared(sentIds);
           state.lastSharedQueue = [...batch];
-          state.pendingQueue.splice(0, batch.length);
+          state.pendingQueue = state.pendingQueue.filter(q => !sentIdSet.has(q.queueId));
 
-          if (state.mode === 'stage4') {
-            state.stage4ItemSeq++;
-            state.stage4ShotSeq = 1;
+          // 送信済みキューをUndo履歴から除外し、送信済み棚番号への誤巻き戻りを防ぐ
+          pruneUndoStackByQueueIds(sentIds);
+
+          const includedStage4 = batch.some(b => /^ITEM\d+/i.test(b.shelfId || ''));
+          if (state.mode === 'stage4' || includedStage4) {
+            advanceStage4ItemIfDirty();
           }
-          appendSelfTextBubble(`写真${files.length}枚送ったよ`);
+
+          const remainCount = state.pendingQueue.length;
+          const remainNote = remainCount > 0 ? `（残り${remainCount}枚待機中）` : '';
+          await appendSelfTextBubble(`写真${files.length}枚送ったよ${remainNote}`, '既読', true);
           refreshSubtleCallIndicators();
         }
       })
       .catch((err) => {
-        if (err && err.name === 'AbortError') {
-          document.getElementById('gemini-return-catcher').style.display = 'none';
+        // キャンセル以外の例外時にも透明キャッチャーを確実に解除して画面固着を防ぐ
+        armReturnCatcher(false);
+        if (err && err.name !== 'AbortError') {
+          notifyOperatorStatus('共有を完了できませんでした', 2200);
         }
+      })
+      .finally(() => {
+        state.isSharing = false;
       });
   }
 
-  // --- Geminiクリップボード読取 ＆ トーク画面 / 仕入れカゴ自動振り分け ---
+  // --- Geminiクリップボード読取 ＆ 二重登録防止・プロンプト自己誤読防止 ---
   async function readAndProcessClipboard(fromReturnCatcher = false) {
-    document.getElementById('gemini-return-catcher').style.display = 'none';
+    armReturnCatcher(false);
     if (!document.hasFocus()) {
       try { window.focus(); } catch (_) {}
     }
 
     try {
+      if (!navigator.clipboard || typeof navigator.clipboard.readText !== 'function') {
+        throw new Error('ClipboardApiUnavailable');
+      }
       const raw = await navigator.clipboard.readText();
       await handleParsedClipboardText(raw, fromReturnCatcher);
     } catch (_) {
-      // クリップボード権限拒否・iPad制限時はトーク画面の自然な「Aa」入力欄へ誘導して1ペースト解決
       router.pushViewWithActivation('talk');
+      clearTimeout(state.talkHintTimer);
       talkInput.placeholder = 'ここに長押しで貼り付け';
       talkInput.focus();
     }
   }
 
+  function isOwnMasterPromptText(str) {
+    return (
+      str.includes('【絶対厳守1：型番捏造') ||
+      str.includes('【厳守ルール：実売相場検索') ||
+      str.includes('BUY::店舗名|YYYY-MM-DD HH:mm|古物13区分')
+    );
+  }
+
   async function handleParsedClipboardText(rawText, quietDuplicate = false) {
     const trimmed = String(rawText || '').trim();
     if (!trimmed) {
-      if (!quietDuplicate && router.currentView === 'video') {
-        showCallMiniToast('コピーされたテキストがありません', 2000);
+      if (!quietDuplicate) {
+        notifyOperatorStatus('コピーされたテキストがありません', 2000);
       }
       return;
     }
 
-    if (quietDuplicate && trimmed === state.lastClipboardSig) {
+    if (isOwnMasterPromptText(trimmed)) {
+      if (!quietDuplicate) {
+        notifyOperatorStatus('Geminiの回答をコピーしてください', 2200);
+      }
+      return;
+    }
+
+    // 手動ボタン経由でも同一回答の二重計上・二重投稿を確実に遮断する
+    if (trimmed === state.lastClipboardSig) {
+      if (!quietDuplicate) {
+        Utils.vibrate([20]);
+        notifyOperatorStatus('この判定結果は取り込み済みです', 2000);
+      }
       return;
     }
 
@@ -3939,12 +4624,13 @@ class StealthLineRouter {
       state.lastClipboardSig = trimmed;
       state.latestFindings = parsed.items;
       state.speakingIdx = 0;
+      persistSettings();
 
       await TreasureVaultDB.recordFindingsAndLockShelves(parsed.items);
 
       router.pushViewWithActivation('talk');
       for (let i = 0; i < parsed.items.length; i++) {
-        await appendFindingTalkGroup(parsed.items[i], i);
+        await appendFindingTalkGroup(parsed.items[i], i, true);
       }
       Utils.vibrate(HAPTIC_PATTERNS.SHUTTER_OK);
       speechGuard.speakFindingsSummary(parsed.items);
@@ -3953,19 +4639,21 @@ class StealthLineRouter {
 
     if (parsed.type === 'SCAN_NONE') {
       state.lastClipboardSig = trimmed;
+      persistSettings();
       router.pushViewWithActivation('talk');
       const msg = 'いま送ってくれた棚はめぼしいの無さそう！次の棚いこう';
-      appendPeerTextOnlyBubble(msg);
+      await appendPeerTextOnlyBubble(msg, true);
       speechGuard.speak(msg);
       return;
     }
 
     if (parsed.type === 'STAGE2_BUYS') {
       state.lastClipboardSig = trimmed;
+      persistSettings();
       const added = await appendBuyLinesToCart(parsed.lines);
       router.pushViewWithActivation('talk');
       const msg = `裏面の型番と相場チェックOK！仕入れ対象として${added}件メモに入れといたよ`;
-      appendPeerTextOnlyBubble(msg);
+      await appendPeerTextOnlyBubble(msg, true);
       Utils.vibrate(HAPTIC_PATTERNS.BATCH_DONE);
       speechGuard.speak(msg);
       return;
@@ -3973,19 +4661,16 @@ class StealthLineRouter {
 
     if (parsed.type === 'BUY_NONE') {
       state.lastClipboardSig = trimmed;
+      persistSettings();
       router.pushViewWithActivation('talk');
       const msg = 'これは実売相場が厳しいかPSE確認できないから見送りで！';
-      appendPeerTextOnlyBubble(msg);
+      await appendPeerTextOnlyBubble(msg, true);
       speechGuard.speak(msg);
       return;
     }
 
     if (!quietDuplicate) {
-      if (router.currentView === 'video') {
-        showCallMiniToast('判定コードが見つかりません', 2200);
-      } else {
-        appendPeerTextOnlyBubble('コピー内容に判定コードが入ってないみたい。もう一回コピーしてみて！');
-      }
+      notifyOperatorStatus('判定コードが見つかりません', 2200);
     }
   }
 
@@ -3996,6 +4681,19 @@ class StealthLineRouter {
       address: state.storeAddr,
       verifyMethod: state.storeVerify
     };
+  }
+
+  function extractCleanBuyLinesFromText(rawText) {
+    if (!rawText || isOwnMasterPromptText(rawText)) return [];
+    const parsed = ClipboardTreasureParser.parseAll(rawText);
+    if (parsed.type === 'STAGE2_BUYS' && parsed.lines.length > 0) {
+      return parsed.lines;
+    }
+    // 万が一単一行に複数BUY::が連結されていた場合も先読み分割で個別に救済する
+    return String(rawText)
+      .split(/\r?\n|(?=\bBUY\s*:\s*:)/i)
+      .map(l => l.trim())
+      .filter(l => /^BUY\s*:\s*:/i.test(l) && !/^BUY\s*:\s*:\s*NONE$/i.test(l) && (l.match(/\|/g) || []).length >= 9);
   }
 
   async function appendBuyLinesToCart(lines) {
@@ -4017,11 +4715,17 @@ class StealthLineRouter {
   async function refreshCartUi() {
     const rawItems = await TreasureVaultDB.getAllCartItems();
     const evaluated = exporter.evaluateStatutoryObligations(rawItems, currentStoreMaster());
+    const hasItems = evaluated.length > 0;
 
     const sumInc = evaluated.reduce((a, b) => a + (b.taxInc || 0), 0);
     const sumExp = evaluated.reduce((a, b) => a + (b.expectedPrice || 0), 0);
     document.getElementById('cart-summary-bar').textContent =
       `本日の仕入れカゴ（${evaluated.length}点 / 税込仕入計 ¥${sumInc.toLocaleString()} / 想定売価計 ¥${sumExp.toLocaleString()}）`;
+
+    document.getElementById('btn-export-tsv').disabled = !hasItems;
+    document.getElementById('btn-export-mercari').disabled = !hasItems;
+    document.getElementById('btn-export-yahoo').disabled = !hasItems;
+    document.getElementById('btn-clear-cart').disabled = !hasItems;
 
     const listEl = document.getElementById('cart-items-list');
     listEl.innerHTML = '';
@@ -4043,6 +4747,7 @@ class StealthLineRouter {
       delBtn.style.cssText = 'padding:3px 8px;border-radius:6px;border:1px solid #842029;background:#49161B;color:#FFC9C9;font-size:11px;cursor:pointer;flex-shrink:0;';
       delBtn.addEventListener('click', async () => {
         await TreasureVaultDB.deleteCartItem(it.skuId);
+        resetClipboardSignature();
         await refreshCartUi();
       });
 
@@ -4134,7 +4839,7 @@ class StealthLineRouter {
     }
   }
 
-  // --- ワイプ小窓（#call-pip-box）四隅ドラッグ移動 ＆ 1タップ起動/休止 ---
+  // --- ワイプ小窓 四隅ドラッグ移動 ＆ 1タップ起動/休止 ---
   (function bindDraggablePip() {
     let dragging = false;
     let startX = 0, startY = 0;
@@ -4143,6 +4848,7 @@ class StealthLineRouter {
 
     pipBox.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
+      router.ensureRootGuardArmed();
       dragging = true;
       moved = 0;
       startX = e.clientX;
@@ -4177,11 +4883,14 @@ class StealthLineRouter {
         if (camera.isStreaming()) {
           camera.snapshotToPipFreeze();
           camera.stopStream(false);
-        } else {
+        } else if (!camera.isStarting() && !state.isCapturing) {
+          state.isCapturing = true;
           try {
-            await camera.startStream();
-            Utils.vibrate(HAPTIC_PATTERNS.WAKE);
-          } catch (_) {}
+            const ok = await camera.startStream();
+            if (ok) Utils.vibrate(HAPTIC_PATTERNS.WAKE);
+          } catch (_) {} finally {
+            state.isCapturing = false;
+          }
           refreshSubtleCallIndicators();
         }
         return;
@@ -4203,22 +4912,59 @@ class StealthLineRouter {
     pipBox.addEventListener('pointercancel', finishPointer);
   })();
 
-  // 長押し裏メニュー起動ヘルパ（相手名「瞭」を0.65秒長押しでステルス管理画面へ）
-  function bindLongPressToSettings(el) {
+  // 長押し裏メニュー起動（通話画面の名前は短押し時にシャッターへ透過）
+  function bindLongPressToSettings(el, { shortTapShutter = false } = {}) {
     let timer = null;
-    el.addEventListener('pointerdown', () => {
+    let startX = 0, startY = 0;
+    let suppressNextClick = false;
+
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    el.addEventListener('pointerdown', (e) => {
+      startX = e.clientX;
+      startY = e.clientY;
+      suppressNextClick = false;
+      clearTimeout(timer);
       timer = setTimeout(() => {
+        timer = null;
+        suppressNextClick = true;
         Utils.vibrate([30]);
         router.pushViewWithActivation('settings');
       }, 650);
     });
-    const cancel = () => clearTimeout(timer);
-    el.addEventListener('pointerup', cancel);
-    el.addEventListener('pointerleave', cancel);
-    el.addEventListener('pointercancel', cancel);
+
+    el.addEventListener('pointermove', (e) => {
+      if (!timer) return;
+      if (Math.hypot(e.clientX - startX, e.clientY - startY) > 14) {
+        clearTimeout(timer);
+        timer = null;
+      }
+    });
+
+    const clearHold = () => {
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
+    };
+    el.addEventListener('pointerup', clearHold);
+    el.addEventListener('pointerleave', clearHold);
+    el.addEventListener('pointercancel', clearHold);
+
+    if (shortTapShutter) {
+      el.addEventListener('click', (e) => {
+        if (suppressNextClick) {
+          suppressNextClick = false;
+          e.stopPropagation();
+          return;
+        }
+        handleNolookShutter();
+      });
+    }
   }
-  bindLongPressToSettings(document.getElementById('call-peer-name'));
-  bindLongPressToSettings(document.getElementById('talk-peer-title'));
+
+  bindLongPressToSettings(document.getElementById('call-peer-name'), { shortTapShutter: true });
+  bindLongPressToSettings(document.getElementById('talk-peer-title'), { shortTapShutter: false });
 
   // --- ビデオ通話画面 イベント結線 ---
   document.getElementById('call-shutter-zone').addEventListener('click', handleNolookShutter);
@@ -4230,8 +4976,6 @@ class StealthLineRouter {
   document.getElementById('btn-call-preset').addEventListener('click', async () => {
     const preset = await camera.cyclePreset();
     flashPipPresetBadge(preset.shortBadge);
-    document.getElementById('mf-slider-bar').style.display =
-      preset.key === 'showcase' ? 'flex' : 'none';
     Utils.vibrate([25]);
     refreshSubtleCallIndicators();
   });
@@ -4243,16 +4987,19 @@ class StealthLineRouter {
   });
 
   document.getElementById('btn-call-mic').addEventListener('click', () => {
+    if (state.mode === 'stage4') advanceStage4ItemIfDirty();
     const modes = ['quad', 'lr_split', 'stage4'];
     state.mode = modes[(modes.indexOf(state.mode) + 1) % modes.length];
     state.lrStep = 'L';
     pipGhostCanvas.style.display = 'none';
+    persistSettings();
     Utils.vibrate([25]);
     refreshSubtleCallIndicators();
   });
 
   document.getElementById('btn-call-cam').addEventListener('click', () => {
     state.pipCamMasked = !state.pipCamMasked;
+    persistSettings();
     refreshSubtleCallIndicators();
   });
 
@@ -4289,17 +5036,21 @@ class StealthLineRouter {
   });
 
   document.getElementById('btn-bar-plus').addEventListener('click', async () => {
+    if (state.mode === 'stage4') advanceStage4ItemIfDirty();
     state.mode = 'quad';
     state.lrStep = 'L';
     pipGhostCanvas.style.display = 'none';
+    persistSettings();
     router.stepBackOrFallback('video');
     try { await camera.startStream(); } catch (_) {}
     refreshSubtleCallIndicators();
   });
 
   document.getElementById('btn-bar-camera').addEventListener('click', async () => {
+    advanceStage4ItemIfDirty();
     state.mode = 'stage4';
     state.stage4ShotSeq = 1;
+    persistSettings();
     router.stepBackOrFallback('video');
     try { await camera.startStream(); } catch (_) {}
     refreshSubtleCallIndicators();
@@ -4317,18 +5068,44 @@ class StealthLineRouter {
     readAndProcessClipboard(false);
   });
 
-  talkInput.addEventListener('paste', () => {
+  // 単一行input要素でブラウザが改行を潰す前に生テキストを直接捕捉して複数行コードを完全解析する
+  talkInput.addEventListener('paste', async (e) => {
+    const rawClip = (e.clipboardData || window.clipboardData)?.getData('text/plain') || '';
+    if (rawClip.trim()) {
+      e.preventDefault();
+      clearTimeout(state.talkHintTimer);
+      talkInput.value = '';
+      talkInput.placeholder = 'Aa';
+
+      if (isOwnMasterPromptText(rawClip)) {
+        notifyOperatorStatus('Geminiの回答をコピーしてください', 2200);
+        return;
+      }
+      const check = ClipboardTreasureParser.parseAll(rawClip);
+      if (check.type !== 'UNKNOWN' && check.type !== 'EMPTY') {
+        await handleParsedClipboardText(rawClip, false);
+        return;
+      }
+      await appendSelfTextBubble(rawClip.trim(), '既読', true);
+      return;
+    }
+
     setTimeout(async () => {
       const val = talkInput.value.trim();
       if (!val) return;
+      clearTimeout(state.talkHintTimer);
       talkInput.value = '';
       talkInput.placeholder = 'Aa';
+      if (isOwnMasterPromptText(val)) {
+        notifyOperatorStatus('Geminiの回答をコピーしてください', 2200);
+        return;
+      }
       const check = ClipboardTreasureParser.parseAll(val);
       if (check.type !== 'UNKNOWN' && check.type !== 'EMPTY') {
         await handleParsedClipboardText(val, false);
-      } else {
-        appendSelfTextBubble(val);
+        return;
       }
+      await appendSelfTextBubble(val, '既読', true);
     }, 30);
   });
 
@@ -4337,19 +5114,24 @@ class StealthLineRouter {
       e.preventDefault();
       const val = talkInput.value.trim();
       if (!val) return;
+      clearTimeout(state.talkHintTimer);
       talkInput.value = '';
       talkInput.placeholder = 'Aa';
+      if (isOwnMasterPromptText(val)) {
+        notifyOperatorStatus('Geminiの回答をコピーしてください', 2200);
+        return;
+      }
       const check = ClipboardTreasureParser.parseAll(val);
       if (check.type !== 'UNKNOWN' && check.type !== 'EMPTY') {
         await handleParsedClipboardText(val, false);
-      } else {
-        appendSelfTextBubble(val);
+        return;
       }
+      await appendSelfTextBubble(val, '既読', true);
     }
   });
 
-  // --- 復帰キャッチャー ＆ 2段階イヤホン安全モーダル ---
-  document.getElementById('gemini-return-catcher').addEventListener('click', () => {
+  // --- 復帰透明キャッチャー ＆ 2段階イヤホン安全モーダル ---
+  returnCatcherEl.addEventListener('click', () => {
     readAndProcessClipboard(true);
   });
 
@@ -4388,7 +5170,7 @@ class StealthLineRouter {
 
   // --- ステルス裏管理ドロワー イベント結線 ---
   document.getElementById('btn-drawer-close').addEventListener('click', () => {
-    router.stepBackOrFallback('talk');
+    router.stepBackOrFallback('video');
   });
 
   document.querySelectorAll('.drawer-tab').forEach((btn) => {
@@ -4401,9 +5183,11 @@ class StealthLineRouter {
   });
 
   document.getElementById('ops-mode-select').addEventListener('change', (e) => {
+    if (state.mode === 'stage4') advanceStage4ItemIfDirty();
     state.mode = e.target.value;
     state.lrStep = 'L';
     pipGhostCanvas.style.display = 'none';
+    persistSettings();
     refreshSubtleCallIndicators();
   });
 
@@ -4420,12 +5204,16 @@ class StealthLineRouter {
 
   document.getElementById('btn-prev-shelf').addEventListener('click', () => {
     state.shelfNum = Math.max(1, state.shelfNum - 1);
+    state.lrStep = 'L';
+    pipGhostCanvas.style.display = 'none';
     persistSettings();
     refreshSubtleCallIndicators();
   });
 
   document.getElementById('btn-next-shelf').addEventListener('click', () => {
     state.shelfNum++;
+    state.lrStep = 'L';
+    pipGhostCanvas.style.display = 'none';
     persistSettings();
     refreshSubtleCallIndicators();
   });
@@ -4435,20 +5223,26 @@ class StealthLineRouter {
   });
 
   document.getElementById('btn-undo-shot').addEventListener('click', async () => {
-    const snap = state.undoStack.pop();
-    if (!snap) return;
-    await TreasureVaultDB.deleteQueueItems(snap.addedQueueIds);
-    const removeSet = new Set(snap.addedQueueIds);
-    state.pendingQueue = state.pendingQueue.filter(q => !removeSet.has(q.queueId));
+    while (state.undoStack.length > 0) {
+      const snap = state.undoStack.pop();
+      const pendingIdSet = new Set(state.pendingQueue.map(q => q.queueId));
+      const activeIds = (snap.addedQueueIds || []).filter(id => pendingIdSet.has(id));
+      if (activeIds.length === 0) continue;
 
-    state.shelfNum = snap.prevShelfNum;
-    state.mode = snap.prevMode;
-    state.lrStep = snap.prevLrStep;
-    state.stage4ItemSeq = snap.prevStage4ItemSeq;
-    state.stage4ShotSeq = snap.prevStage4ShotSeq;
-    if (state.lrStep === 'L') pipGhostCanvas.style.display = 'none';
+      await TreasureVaultDB.deleteQueueItems(activeIds);
+      const removeSet = new Set(activeIds);
+      state.pendingQueue = state.pendingQueue.filter(q => !removeSet.has(q.queueId));
 
-    persistSettings();
+      state.shelfNum = snap.prevShelfNum;
+      state.mode = snap.prevMode;
+      state.lrStep = snap.prevLrStep;
+      state.stage4ItemSeq = snap.prevStage4ItemSeq;
+      state.stage4ShotSeq = snap.prevStage4ShotSeq;
+      if (state.lrStep === 'L') pipGhostCanvas.style.display = 'none';
+
+      persistSettings();
+      break;
+    }
     refreshSubtleCallIndicators();
   });
 
@@ -4498,14 +5292,34 @@ class StealthLineRouter {
     persistSettings();
   });
 
+  // 手動BUY入力欄でもペースト時の複数行改行を保持して解説文混在の回答からBUY行だけを抽出する
+  manualBuyInput.addEventListener('paste', (e) => {
+    const rawClip = (e.clipboardData || window.clipboardData)?.getData('text/plain') || '';
+    if (!rawClip) return;
+    const lines = extractCleanBuyLinesFromText(rawClip);
+    if (lines.length > 0) {
+      e.preventDefault();
+      state.manualBuyStagedLines = lines;
+      manualBuyInput.value = lines.length > 1
+        ? `[${lines.length}件のBUYコード読込済] ${lines[0]}`
+        : lines[0];
+    }
+  });
+
+  manualBuyInput.addEventListener('input', () => {
+    state.manualBuyStagedLines = null;
+  });
+
   document.getElementById('btn-add-buy-manual').addEventListener('click', async () => {
-    const inp = document.getElementById('manual-buy-input');
-    const raw = inp.value.trim();
-    if (!raw) return;
-    const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(l => /^BUY\s*:\s*:/i.test(l));
+    const staged = state.manualBuyStagedLines;
+    const lines = (staged && staged.length > 0)
+      ? staged
+      : extractCleanBuyLinesFromText(manualBuyInput.value.trim());
+
     if (lines.length > 0) {
       await appendBuyLinesToCart(lines);
-      inp.value = '';
+      state.manualBuyStagedLines = null;
+      manualBuyInput.value = '';
     }
   });
 
@@ -4537,6 +5351,7 @@ class StealthLineRouter {
   document.getElementById('btn-clear-cart').addEventListener('click', async () => {
     if (!confirm('本日の仕入れカゴデータをすべて削除しますか？')) return;
     await TreasureVaultDB.clearStore('cart');
+    resetClipboardSignature();
     await refreshCartUi();
   });
 
@@ -4550,6 +5365,13 @@ class StealthLineRouter {
     state.lineTheme = e.target.value;
     persistSettings();
     syncThemeAndPeerName();
+  });
+
+  document.getElementById('media-key-mode-select').addEventListener('change', async (e) => {
+    state.mediaKeyMode = e.target.value === 'mediakey' ? 'mediakey' : 'stealth';
+    persistSettings();
+    await speechGuard.setMediaKeyMode(state.mediaKeyMode);
+    syncAudioButtonsUi();
   });
 
   document.getElementById('img-format-select').addEventListener('change', (e) => {
@@ -4568,24 +5390,59 @@ class StealthLineRouter {
   });
 
   document.getElementById('tts-rate-select').addEventListener('change', (e) => {
-    speechGuard.ttsRate = Number.parseFloat(e.target.value) || 1.30;
+    state.ttsRate = Number.parseFloat(e.target.value) || 1.30;
+    speechGuard.ttsRate = state.ttsRate;
+    persistSettings();
   });
 
   document.getElementById('btn-vibrate-test').addEventListener('click', () => {
     Utils.vibrate(HAPTIC_PATTERNS.BATCH_DONE);
   });
 
-  document.getElementById('btn-download-queued').addEventListener('click', () => {
-    for (const q of state.pendingQueue) {
-      const url = URL.createObjectURL(q.file);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = q.fileName;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
+  // Android Chromeの連続ダウンロード遮断を回避するため180ms間隔で順次保存する
+  document.getElementById('btn-download-queued').addEventListener('click', async () => {
+    if (state.isDownloadingQueued || state.pendingQueue.length === 0) return;
+    state.isDownloadingQueued = true;
+    const dlBtn = document.getElementById('btn-download-queued');
+    const snapshot = [...state.pendingQueue];
+    dlBtn.disabled = true;
+
+    try {
+      for (let i = 0; i < snapshot.length; i++) {
+        const q = snapshot[i];
+        dlBtn.textContent = `保存中 (${i + 1}/${snapshot.length})`;
+        const url = URL.createObjectURL(q.file);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = q.fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        if (i < snapshot.length - 1) {
+          await new Promise(r => setTimeout(r, 180));
+        }
+      }
+    } finally {
+      dlBtn.textContent = '未送信画像を端末保存';
+      state.isDownloadingQueued = false;
+      refreshSubtleCallIndicators();
     }
+  });
+
+  document.getElementById('btn-clear-talk-history').addEventListener('click', async () => {
+    if (!confirm('トーク画面の履歴のみ消去しますか？（仕入れカゴや保護棚画像は残ります）')) return;
+    await TreasureVaultDB.clearTalkMessages();
+    resetClipboardSignature();
+    for (const entry of state.renderedPhotoEntries) {
+      if (entry.canvas) {
+        entry.canvas.width = 0;
+        entry.canvas.height = 0;
+      }
+    }
+    state.renderedPhotoEntries = [];
+    state.latestFindings = [];
+    await restoreOrSeedTalkHistory();
   });
 
   document.getElementById('btn-unlock-all-shelves').addEventListener('click', async () => {
@@ -4594,15 +5451,32 @@ class StealthLineRouter {
   });
 
   document.getElementById('btn-wipe-db').addEventListener('click', async () => {
-    if (!confirm('保存済みの全画像キャッシュ・未送信キュー・仕入れカゴを完全消去しますか？')) return;
+    if (!confirm('保存済みの全画像キャッシュ・トーク履歴・未送信キュー・仕入れカゴを完全消去しますか？')) return;
     await TreasureVaultDB.wipeAllStores();
     localStorage.removeItem('LH_FINDINGS_BACKUP');
+    resetClipboardSignature();
+    armReturnCatcher(false);
+
+    for (const entry of state.renderedPhotoEntries) {
+      if (entry.canvas) {
+        entry.canvas.width = 0;
+        entry.canvas.height = 0;
+      }
+    }
+    state.renderedPhotoEntries = [];
     state.pendingQueue = [];
     state.lastSharedQueue = [];
     state.undoStack = [];
     state.latestFindings = [];
-    talkTimeline.innerHTML = '';
-    seedInitialRealisticTalk();
+    state.manualBuyStagedLines = null;
+    manualBuyInput.value = '';
+    state.shelfNum = 1;
+    state.stage4ItemSeq = 1;
+    state.stage4ShotSeq = 1;
+    state.stage4RefHint = '';
+    persistSettings();
+
+    await restoreOrSeedTalkHistory();
     await refreshCartUi();
     refreshSubtleCallIndicators();
   });
@@ -4620,6 +5494,7 @@ class StealthLineRouter {
     if (document.visibilityState === 'hidden') {
       camera.stopStream(true);
       camera.releaseScratchMemory();
+      refreshSubtleCallIndicators();
     } else {
       requestScreenWakeLock();
       refreshSubtleCallIndicators();
@@ -4633,7 +5508,7 @@ class StealthLineRouter {
     document.getElementById('call-timer').textContent = `${mm}:${ss}`;
   }, 1000);
 
-  // --- 初期化ブート処理（IndexedDBからの未送信＆再送キュー復元含む） ---
+  // --- 初期化ブート処理（キュー・トーク履歴・共有待機フラグの完全復元） ---
   async function initApplication() {
     const prefSel = document.getElementById('pref-select');
     for (const [code, name] of PREF_LIST) {
@@ -4648,16 +5523,23 @@ class StealthLineRouter {
     document.getElementById('p2-preview').value = PROMPT_STAGE_2;
     document.getElementById('peer-name-input').value = state.peerName;
     document.getElementById('line-theme-select').value = state.lineTheme;
+    document.getElementById('media-key-mode-select').value = state.mediaKeyMode;
     document.getElementById('img-format-select').value = state.imgFormat;
     document.getElementById('blur-sens-select').value = state.blurSens;
     document.getElementById('mercari-encoding-select').value = state.mercariEncoding;
+
+    const ttsSel = document.getElementById('tts-rate-select');
+    const rateStr = state.ttsRate.toFixed(2);
+    if (Array.from(ttsSel.options).some(o => o.value === rateStr)) {
+      ttsSel.value = rateStr;
+    }
+
     document.getElementById('store-corp-input').value = state.storeCorp;
     document.getElementById('store-addr-input').value = state.storeAddr;
     document.getElementById('store-verify-input').value = state.storeVerify;
 
     paintDefaultPipAmbient();
     syncThemeAndPeerName();
-    seedInitialRealisticTalk();
     syncAudioButtonsUi();
 
     try {
@@ -4665,6 +5547,14 @@ class StealthLineRouter {
       const savedLast = await TreasureVaultDB.getQueueByBucket('last_shared');
       state.pendingQueue = savedPending.map(wrapQueueRecordWithFile);
       state.lastSharedQueue = savedLast.map(wrapQueueRecordWithFile);
+    } catch (_) {}
+
+    await restoreOrSeedTalkHistory();
+
+    try {
+      if (sessionStorage.getItem('LH_AWAITING_GEMINI') === '1') {
+        returnCatcherEl.style.display = 'block';
+      }
     } catch (_) {}
 
     refreshSubtleCallIndicators();
@@ -4684,3 +5574,4 @@ class StealthLineRouter {
 </script>
 </body>
 </html>
+  
