@@ -1,6 +1,6 @@
 // sw.js - LINE HUNTER オフライン＆微弱電波即時復帰 Service Worker
 const CACHE_PREFIX = 'lh-stealth-shell-';
-const CACHE_VERSION = 'v1.0.0';
+const CACHE_VERSION = 'v2.0.0';
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
 
 async function fetchVerifiedHtmlShell(scope) {
